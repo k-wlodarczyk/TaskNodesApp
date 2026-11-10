@@ -1,0 +1,52 @@
+import mongoose, { Schema } from "mongoose";
+
+const TASK_STATUSES = ["todo", "in_progress", "done"];
+
+const taskSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Task title is required"],
+      trim: true,
+      maxlength: 200,
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 5000,
+      default: "",
+    },
+    status: {
+      type: String,
+      enum: {
+        values: TASK_STATUSES,
+        message: `Invalid status: {VALUE}. Status must be one of: ${TASK_STATUSES.join(", ")}`,
+      },
+      default: "todo",
+    },
+    deadline: {
+      type: Date,
+      default: null,
+    },
+    ownerId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    nodeId: {
+      type: Schema.Types.ObjectId,
+      ref: "Node",
+      required: [true, "Each task must belong to a node"],
+    },
+    order: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { timestamps: true },
+);
+
+taskSchema.index({ nodeId: 1, order: 1 });
+
+export const Task = mongoose.model("Task", taskSchema);
