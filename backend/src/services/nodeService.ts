@@ -18,6 +18,12 @@ interface RenameNodeInput {
   name: string;
 }
 
+interface ReorderNodesInput {
+  ownerId: string;
+  parentId: string | null;
+  reorderedIds: string[];
+}
+
 async function getNextOrder(ownerId: string, parentId: Types.ObjectId | null) {
   const lastSibling = await Node.findOne({ ownerId, parentId })
     .sort({ order: -1 })
@@ -79,4 +85,47 @@ export async function renameNode({ nodeId, ownerId, name }: RenameNodeInput) {
   }
 
   return node;
+}
+
+export async function reorderNodes({
+  ownerId,
+  parentId,
+  reorderedIds,
+}: ReorderNodesInput) {
+  const siblings = await Node.find({ ownerId, parentId }).select("_id");
+  const siblingIds = new Set(siblings.map((n) => n._id.toString()));
+
+  const duplicateIds = reorderedIds.filter(
+    (id, index) => reorderedIds.indexOf(id) !== index,
+  );
+  if (duplicateIds.length > 0) {
+    throw new AppError(
+      `Duplicate ids: ${[...new Set(duplicateIds)].join(", ")}`,
+      400,
+    );
+  }
+
+  const unknownIds = reorderedIds.filter((id) => !siblingIds.has(id));
+  if (unknownIds.length > 0) {
+    throw new AppError(
+      `Nodes not found among siblings: ${unknownIds.join(", ")}`,
+      400,
+    );
+  }
+
+  const missingIds = [...siblingIds].filter((id) => !reorderedIds.includes(id));
+  if (missingIds.length > 0) {
+    throw new AppError(`Missing sibling ids: ${missingIds.join(", ")}`, 400);
+  }
+
+  await Node.bulkWrite(
+    reorderedIds.map((id, index) => ({
+      updateOne: {
+        filter: { _id: new Types.ObjectId(id) },
+        update: { $set: { order: index } },
+      },
+    })),
+  );
+
+  return await Node.find({ ownerId, parentId }).sort({ order: 1 });
 }
