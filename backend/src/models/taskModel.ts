@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const TASK_STATUSES = ["todo", "in_progress", "done"];
+const TASK_STATUSES = ["todo", "in_progress", "done", "cancelled"];
 
 const taskSchema = new mongoose.Schema(
   {
@@ -28,10 +28,15 @@ const taskSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    ownerId: {
+    createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: [true, "Each task must have a creator"],
+    },
+    assigneeId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
       index: true,
     },
     nodeId: {
@@ -48,5 +53,6 @@ const taskSchema = new mongoose.Schema(
 );
 
 taskSchema.index({ nodeId: 1, order: 1 });
+taskSchema.index({ nodeId: 1, title: 1 }, { unique: true });
 
 export const Task = mongoose.model("Task", taskSchema);
