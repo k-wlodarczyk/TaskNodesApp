@@ -12,7 +12,6 @@ const nodeSchema = new mongoose.Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     parentId: {
       type: Schema.Types.ObjectId,
@@ -28,8 +27,8 @@ const nodeSchema = new mongoose.Schema(
     depth: {
       type: Number,
       required: [true, "Each node must have a depth"],
-      min: [1, "Depth must be between 1 and 3"],
-      max: [3, "Depth must be between 1 and 3"],
+      min: [0, "Depth must be between 0 and 2"],
+      max: [2, "Depth must be between 0 and 2"],
       validate: {
         validator: Number.isInteger,
         message: "Depth must be an integer",
@@ -44,5 +43,6 @@ const nodeSchema = new mongoose.Schema(
 );
 
 nodeSchema.index({ ancestors: 1 });
+nodeSchema.index({ ownerId: 1, parentId: 1, name: 1 }, { unique: true });
 
 export const Node = mongoose.model("Node", nodeSchema);
