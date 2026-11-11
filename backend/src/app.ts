@@ -1,6 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import nodeRoutes from "./routes/nodeRoutes";
+import { AppError } from "./utils/AppError";
+import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
 
@@ -15,5 +17,11 @@ app.get("/health", (_req, res) => {
     db: dbUp ? "up" : "down",
   });
 });
+
+app.use((req) => {
+  throw new AppError(`Cannot find ${req.method} ${req.originalUrl}`, 404);
+});
+
+app.use(errorHandler);
 
 export default app;

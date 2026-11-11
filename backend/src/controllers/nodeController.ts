@@ -1,24 +1,17 @@
 import type { Request, Response } from "express";
 import { createNode, getNodesByOwner } from "../services/nodeService";
+import { AppError } from "../utils/AppError";
 
 export async function createNodeHandler(req: Request, res: Response) {
   const ownerId = req.header("x-user-id");
 
   if (!ownerId) {
-    res.status(401).json({
-      status: "fail",
-      message: "Missing x-user-id header",
-    });
-    return;
+    throw new AppError("Missing x-user-id header", 401);
   }
 
   const { name, parentId } = req.body ?? {};
   if (typeof name !== "string" || !name.trim()) {
-    res.status(400).json({
-      status: "fail",
-      message: "Name is required",
-    });
-    return;
+    throw new AppError("Name is required", 400);
   }
 
   const node = await createNode({ name, ownerId, parentId });
@@ -31,11 +24,7 @@ export async function createNodeHandler(req: Request, res: Response) {
 export async function getNodesHandler(req: Request, res: Response) {
   const ownerId = req.header("x-user-id");
   if (!ownerId) {
-    res.status(401).json({
-      status: "fail",
-      message: "Missing x-user-id header",
-    });
-    return;
+    throw new AppError("Missing x-user-id header", 401);
   }
 
   const nodes = await getNodesByOwner(ownerId);
