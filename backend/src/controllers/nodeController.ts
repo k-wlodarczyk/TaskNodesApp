@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { createNode, getNodesByOwner } from "../services/nodeService";
+import {
+  createNode,
+  getNodesByOwner,
+  renameNode,
+} from "../services/nodeService";
 import { AppError } from "../utils/AppError";
 
 export async function createNodeHandler(req: Request, res: Response) {
@@ -31,5 +35,26 @@ export async function getNodesHandler(req: Request, res: Response) {
   res.status(200).json({
     status: "success",
     data: { nodes },
+  });
+}
+
+export async function renameNodeHandler(
+  req: Request<{ id: string }>,
+  res: Response,
+) {
+  const ownerId = req.header("x-user-id");
+  if (!ownerId) {
+    throw new AppError("Missing x-user-id header", 401);
+  }
+
+  const { name } = req.body ?? {};
+  if (typeof name !== "string" || !name.trim()) {
+    throw new AppError("Name is required", 400);
+  }
+
+  const node = await renameNode({ nodeId: req.params.id, ownerId, name });
+  res.status(200).json({
+    status: "success",
+    data: { node },
   });
 }
