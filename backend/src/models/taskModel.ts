@@ -1,6 +1,12 @@
 import mongoose, { Schema } from "mongoose";
 
-const TASK_STATUSES = ["todo", "in_progress", "done", "cancelled"];
+export const TASK_STATUSES = [
+  "to_do",
+  "in_progress",
+  "done",
+  "cancelled",
+] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 const taskSchema = new mongoose.Schema(
   {
@@ -18,11 +24,12 @@ const taskSchema = new mongoose.Schema(
     },
     status: {
       type: String,
+      required: [true, "Task status is required"],
       enum: {
         values: TASK_STATUSES,
         message: `Invalid status: {VALUE}. Status must be one of: ${TASK_STATUSES.join(", ")}`,
       },
-      default: "todo",
+      default: "to_do",
     },
     deadline: {
       type: Date,

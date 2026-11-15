@@ -1,6 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import nodeRoutes from "./routes/nodeRoutes";
+import taskRoutes from "./routes/taskRoutes";
 import { AppError } from "./utils/AppError";
 import { errorHandler } from "./middlewares/errorHandler";
 
@@ -9,6 +10,7 @@ const app = express();
 app.use(express.json());
 
 app.use("/nodes", nodeRoutes);
+app.use("/tasks", taskRoutes);
 
 app.get("/health", (_req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
