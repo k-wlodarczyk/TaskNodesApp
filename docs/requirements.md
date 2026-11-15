@@ -82,8 +82,8 @@ Tasks live in nodes and are displayed as cards in the main window.
 | Nodes      | Creating new nodes, getting nodes list for the given user | DONE   |
 | Nodes      | Changing node name                                        | DONE   |
 | Nodes      | Reordering nodes (only within siblings)                   | DONE   |
-| Tasks      | Creating new task                                         |        |
-| Tasks      | Getting tasks of a node (including all descendant nodes)  |        |
+| Tasks      | Creating new task                                         | DONE   |
+| Tasks      | Getting tasks of a node (including all descendant nodes)  | DONE   |
 | Nodes      | Deleting nodes (with all children and tasks)              |        |
 | Users      | Sign up and login                                         |        |
 | Frontend   | Connected to the API                                      |        |

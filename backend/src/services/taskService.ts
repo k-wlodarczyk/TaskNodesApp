@@ -14,6 +14,11 @@ interface CreateTaskInput {
   assigneeId?: string | null;
 }
 
+interface GetTasksOfNodeInput {
+  userId: string;
+  nodeId: string;
+}
+
 function resolveAssignee(
   assigneeId: string | null | undefined,
   userId: string,
@@ -64,4 +69,21 @@ export async function createTask({
     }),
     `Task: '${title}' already exists in this node.`,
   );
+}
+
+export async function getTasksOfNode({ userId, nodeId }: GetTasksOfNodeInput) {
+  const node = await Node.findOne({ _id: nodeId, ownerId: userId });
+
+  if (!node) {
+    throw new AppError("Node not found", 404);
+  }
+
+  const descendants = await Node.find({
+    ancestors: node._id,
+    ownerId: userId,
+  }).select("_id");
+
+  const nodeIds = [node._id, ...descendants.map((d) => d._id)];
+
+  return Task.find({ nodeId: { $in: nodeIds } }).sort({ nodeId: 1, order: 1 });
 }
