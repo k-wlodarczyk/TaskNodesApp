@@ -10,6 +10,7 @@ Tasks live in nodes and are displayed as cards in the main window.
 | Area             | Technology                    |
 | ---------------- | ----------------------------- |
 | Frontend         | React (TypeScript)            |
+| Styles           | CSS Modules                   |
 | Backend          | Node.js (Express, TypeScript) |
 | Database         | MongoDB v8                    |
 | Automation tests | Playwright (TypeScript)       |
