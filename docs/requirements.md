@@ -1,8 +1,8 @@
-# TaskNotes – Requirements
+# TaskNodes – Requirements
 
 ## 1. Overview
 
-TaskNotes is a task manager organised as a tree of nodes (similar to OneNote).
+TaskNodes is a task manager organised as a tree of nodes (similar to OneNote).
 Tasks live in nodes and are displayed as cards in the main window.
 
 ### Tech stack
@@ -10,7 +10,7 @@ Tasks live in nodes and are displayed as cards in the main window.
 | Area             | Technology                    |
 | ---------------- | ----------------------------- |
 | Frontend         | React (TypeScript)            |
-| Styles           | CSS Modules                   |
+| Styles           | CSS Modules (SCSS)            |
 | Backend          | Node.js (Express, TypeScript) |
 | Database         | MongoDB v8                    |
 | Automation tests | Playwright (TypeScript)       |
