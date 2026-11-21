@@ -1,0 +1,13 @@
+@mixin button-reset {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@mixin focus-ring {
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}

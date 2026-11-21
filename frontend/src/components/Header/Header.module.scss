@@ -1,0 +1,30 @@
+@use "../../styles/functions" as *;
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  padding: rem(12px) rem(16px);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: rem(8px);
+}
+
+.logoMark {
+  display: inline-flex;
+  padding: rem(5px);
+  border-radius: rem(6px);
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.logoText {
+  font-size: rem(15px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
