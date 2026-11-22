@@ -1,0 +1,11 @@
+export type TaskNode = {
+  _id: string;
+  name: string;
+  ownerId: string;
+  parentId: string | null;
+  ancestors: string[];
+  depth: number;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+};

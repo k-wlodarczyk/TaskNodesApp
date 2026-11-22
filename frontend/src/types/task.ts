@@ -13,3 +13,17 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   done: "Done",
   cancelled: "Cancelled",
 };
+
+export type Task = {
+  _id: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  deadline: string | null;
+  createdBy: string;
+  assigneeId: string | null;
+  nodeId: string;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+};
