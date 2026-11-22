@@ -1,11 +1,18 @@
 import express from "express";
 import mongoose from "mongoose";
+import cors from "cors";
 import nodeRoutes from "./routes/nodeRoutes";
 import taskRoutes from "./routes/taskRoutes";
 import { AppError } from "./utils/AppError";
 import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+  }),
+);
 
 app.use(express.json());
 
