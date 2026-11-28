@@ -14,7 +14,7 @@ function App() {
           selectedNodeId={selectedNodeId}
           onSelectNode={setSelectedNodeId}
         />
-        <Board />
+        <Board selectedNodeId={selectedNodeId} />
       </div>
     </div>
   );
