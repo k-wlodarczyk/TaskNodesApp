@@ -47,3 +47,68 @@
   font-size: rem(14px);
   color: var(--color-text-muted);
 }
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2px);
+  padding: 0 rem(8px) rem(12px);
+  outline: none;
+}
+
+.item {
+  @include focus-ring;
+  padding: rem(6px) rem(8px);
+  padding-left: calc((var(--tree-item-level) - 1) * #{rem(16px)} + #{rem(4px)});
+  border-radius: rem(6px);
+  font-size: rem(14px);
+  cursor: pointer;
+  outline: none;
+
+  &[data-hovered] {
+    background-color: var(--color-hover);
+  }
+  &[data-selected] {
+    background-color: var(--color-selected);
+    color: var(--color-primary);
+    font-weight: 500;
+  }
+}
+
+.itemContent {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+}
+
+.chevron {
+  @include button-reset;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: rem(2px);
+  border-radius: rem(4px);
+  color: var(--color-text-muted);
+
+  svg {
+    transition: rotate 150ms ease;
+  }
+
+  &[data-hovered] {
+    color: var(--color-text);
+  }
+}
+
+.item[data-expanded] .chevron svg {
+  rotate: 90deg;
+}
+
+.chevronSpacer {
+  flex-shrink: 0;
+  width: rem(20px);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
