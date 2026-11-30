@@ -16,6 +16,20 @@
   overflow-wrap: anywhere;
 }
 
+.path {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: rem(2px) rem(8px);
+  border-radius: rem(4px);
+  background-color: var(--color-selected);
+  color: var(--color-primary);
+  font-size: rem(12px);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .description {
   display: -webkit-box;
   -webkit-box-orient: vertical;

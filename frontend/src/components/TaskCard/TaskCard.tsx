@@ -12,11 +12,20 @@ const deadlineFormatter = new Intl.DateTimeFormat("pl-PL", {
 
 type TaskCardProps = {
   task: Task;
+  nodePath: string[];
 };
 
-export default function TaskCard({ task }: TaskCardProps) {
+export default function TaskCard({ task, nodePath }: TaskCardProps) {
+  const pathLabel = nodePath.join(" → ");
+
   return (
     <article className={styles.card}>
+      {nodePath.length > 0 && (
+        <p className={styles.path} title={pathLabel}>
+          {pathLabel}
+        </p>
+      )}
+
       <h4 className={styles.title}>{task.title}</h4>
 
       {task.description && (

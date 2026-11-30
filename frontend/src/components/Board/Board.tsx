@@ -7,13 +7,15 @@ import {
 import styles from "./Board.module.scss";
 import { Plus, Search } from "lucide-react";
 import { TASK_STATUS_LABELS, TASK_STATUSES, type Task } from "../../types/task";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getTasks } from "../../api";
 import TaskCard from "../TaskCard/TaskCard";
 import CreateTaskDialog from "../CreateTaskDialog/CreateTaskDialog";
 import type { TaskNode } from "../../types/node";
+import { getNodePath } from "../../utils/getNodePath";
 
 type BoardProps = {
+  nodes: TaskNode[];
   selectedNode: TaskNode | null;
 };
 
@@ -21,11 +23,16 @@ type TasksResult =
   | { nodeId: string; status: "success"; tasks: Task[] }
   | { nodeId: string; status: "error"; message: string };
 
-export default function Board({ selectedNode }: BoardProps) {
+export default function Board({ nodes, selectedNode }: BoardProps) {
   const [result, setResult] = useState<TasksResult | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const selectedNodeId = selectedNode?._id ?? null;
+
+  const nodesById = useMemo(
+    () => new Map(nodes.map((node) => [node._id, node])),
+    [nodes],
+  );
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -109,12 +116,19 @@ export default function Board({ selectedNode }: BoardProps) {
               <section key={status} className={styles.column}>
                 <h3 className={styles.columnTitle}>
                   {TASK_STATUS_LABELS[status]}
-                  <span className={styles.count}> ({columnTasks.length})</span>
+                  <span> ({columnTasks.length})</span>
                 </h3>
                 <ul className={styles.taskList}>
                   {columnTasks.map((task) => (
                     <li key={task._id}>
-                      <TaskCard task={task} />
+                      <TaskCard
+                        task={task}
+                        nodePath={getNodePath(
+                          task.nodeId,
+                          current.nodeId,
+                          nodesById,
+                        )}
+                      />
                     </li>
                   ))}
                 </ul>
