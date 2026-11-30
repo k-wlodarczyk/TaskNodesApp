@@ -1,0 +1,31 @@
+import { useEffect, useState } from "react";
+import { getNodes } from "../api";
+import type { TaskNode } from "../types/node";
+
+export function useNodes() {
+  const [nodes, setNodes] = useState<TaskNode[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let ignore = false;
+
+    getNodes()
+      .then((data) => {
+        if (!ignore) setNodes(data);
+      })
+      .catch((err: unknown) => {
+        console.error("Failed to load nodes:", err);
+        if (!ignore) setError("Could not load nodes. Please try again later.");
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  return { nodes, isLoading, error };
+}

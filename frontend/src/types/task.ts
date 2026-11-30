@@ -27,3 +27,10 @@ export type Task = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type CreateTaskInput = {
+  nodeId: string;
+  title: string;
+  description?: string;
+  status?: TaskStatus;
+};

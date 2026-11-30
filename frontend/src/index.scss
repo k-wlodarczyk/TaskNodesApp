@@ -12,9 +12,11 @@
   --color-hover: #f3f4f6;
   --color-focus: #3b82f6;
   --color-selected: #eff6ff;
+  --color-danger: #dc2626;
 
   // Layout
   --sidebar-width: clamp(#{rem(220px)}, 20vw, #{rem(320px)});
+  --color-overlay: rgb(17 24 39 / 0.4);
 
   // Surfaces and borders
   --color-surface: #fff;
@@ -57,6 +59,7 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }

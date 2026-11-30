@@ -8,9 +8,8 @@ import {
 } from "react-aria-components";
 import styles from "./Sidebar.module.scss";
 import { ChevronRight, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { TaskNode } from "../../types/node";
-import { getNodes } from "../../api";
 import { buildNodeTree, type NodeTreeItem } from "../../utils/buildNodeTree";
 
 function renderNode(node: NodeTreeItem) {
@@ -36,38 +35,20 @@ function renderNode(node: NodeTreeItem) {
 }
 
 type SidebarProps = {
+  nodes: TaskNode[];
+  isLoading: boolean;
+  error: string | null;
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string) => void;
 };
 
 export default function Sidebar({
+  nodes,
+  isLoading,
+  error,
   selectedNodeId,
   onSelectNode,
 }: SidebarProps) {
-  const [nodes, setNodes] = useState<TaskNode[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let ignore = false;
-
-    getNodes()
-      .then((data) => {
-        if (!ignore) setNodes(data);
-      })
-      .catch((err: unknown) => {
-        console.error("Failed to load nodes:", err);
-        if (!ignore) setError("Could not load nodes. Please try again later.");
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
   const tree = useMemo(() => buildNodeTree(nodes), [nodes]);
 
   function handleSelectionChange(keys: Selection) {

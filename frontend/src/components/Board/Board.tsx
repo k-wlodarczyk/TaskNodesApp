@@ -1,21 +1,31 @@
-import { Button, Input, SearchField } from "react-aria-components";
+import {
+  Button,
+  DialogTrigger,
+  Input,
+  SearchField,
+} from "react-aria-components";
 import styles from "./Board.module.scss";
 import { Plus, Search } from "lucide-react";
 import { TASK_STATUS_LABELS, TASK_STATUSES, type Task } from "../../types/task";
 import { useEffect, useState } from "react";
 import { getTasks } from "../../api";
 import TaskCard from "../TaskCard/TaskCard";
+import CreateTaskDialog from "../CreateTaskDialog/CreateTaskDialog";
+import type { TaskNode } from "../../types/node";
 
 type BoardProps = {
-  selectedNodeId: string | null;
+  selectedNode: TaskNode | null;
 };
 
 type TasksResult =
   | { nodeId: string; status: "success"; tasks: Task[] }
   | { nodeId: string; status: "error"; message: string };
 
-export default function Board({ selectedNodeId }: BoardProps) {
+export default function Board({ selectedNode }: BoardProps) {
   const [result, setResult] = useState<TasksResult | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  const selectedNodeId = selectedNode?._id ?? null;
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -47,6 +57,15 @@ export default function Board({ selectedNodeId }: BoardProps) {
   const current = result?.nodeId === selectedNodeId ? result : null;
   const isLoading = selectedNodeId !== null && current === null;
 
+  function handleTaskCreated(task: Task) {
+    setIsCreateOpen(false);
+    setResult((prev) =>
+      prev?.status === "success" && prev.nodeId === task.nodeId
+        ? { ...prev, tasks: [...prev.tasks, task] }
+        : prev,
+    );
+  }
+
   return (
     <main className={styles.board}>
       <div className={styles.toolbar}>
@@ -55,10 +74,18 @@ export default function Board({ selectedNodeId }: BoardProps) {
           <Input placeholder="Search tasks..." className={styles.searchInput} />
         </SearchField>
 
-        <Button className={styles.primaryBtn}>
-          <Plus size={16} />
-          Create task
-        </Button>
+        <DialogTrigger isOpen={isCreateOpen} onOpenChange={setIsCreateOpen}>
+          <Button className={styles.primaryBtn} isDisabled={!selectedNode}>
+            <Plus size={16} />
+            Create task
+          </Button>
+          {selectedNode && (
+            <CreateTaskDialog
+              node={selectedNode}
+              onCreated={handleTaskCreated}
+            />
+          )}
+        </DialogTrigger>
       </div>
 
       {!selectedNodeId && (
