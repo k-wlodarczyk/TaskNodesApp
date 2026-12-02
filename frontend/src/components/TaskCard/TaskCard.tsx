@@ -1,8 +1,9 @@
 import { CalendarDays } from "lucide-react";
 import type { Task } from "../../types/task";
 import styles from "./TaskCard.module.scss";
+import { APP_LOCALE } from "../../config/locale";
 
-const deadlineFormatter = new Intl.DateTimeFormat("pl-PL", {
+const deadlineFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
   day: "numeric",
   month: "short",
   year: "numeric",

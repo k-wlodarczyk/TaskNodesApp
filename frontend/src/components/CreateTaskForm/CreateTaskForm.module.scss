@@ -67,6 +67,11 @@
   }
 }
 
+.dateActions {
+  display: flex;
+  gap: rem(2px);
+}
+
 .popover {
   width: var(--trigger-width);
   padding: rem(4px);
@@ -143,4 +148,129 @@
   font-size: rem(13px);
   color: var(--color-danger);
   text-align: center;
+}
+
+.dateField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: rem(6px) rem(6px) rem(6px) rem(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+
+  &[data-focus-within] {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 1px var(--color-focus);
+  }
+
+  &[data-invalid] {
+    border-color: var(--color-danger);
+  }
+}
+
+.dateInput {
+  display: flex;
+  font-size: rem(14px);
+}
+
+.dateSegment {
+  padding: 0 rem(1px);
+  border-radius: rem(4px);
+  outline: none;
+
+  &[data-placeholder],
+  &[data-type="literal"] {
+    color: var(--color-text-muted);
+  }
+
+  &[data-focused] {
+    background-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+}
+
+.calendarBtn,
+.calendarNav {
+  @include button-reset;
+  @include focus-ring;
+  display: inline-flex;
+  padding: rem(4px);
+  border-radius: rem(6px);
+  color: var(--color-text-muted);
+
+  &[data-hovered] {
+    background-color: var(--color-hover);
+    color: var(--color-text);
+  }
+}
+
+.calendarPopover {
+  padding: rem(16px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: 0 rem(4px) rem(12px) rgb(0 0 0 / 0.1);
+}
+
+.calendarDialog {
+  outline: none;
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: rem(8px);
+}
+
+.calendarHeading {
+  font-size: rem(16px);
+  font-weight: 600;
+}
+
+.calendarGrid {
+  border-spacing: rem(4px);
+
+  th {
+    padding-bottom: rem(4px);
+    font-size: rem(13px);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.calendarCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(36px);
+  height: rem(36px);
+  border-radius: 50%;
+  font-size: rem(14px);
+  cursor: pointer;
+  outline: none;
+
+  &[data-outside-month] {
+    color: #9ca3af;
+  }
+
+  &[data-today] {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  &[data-hovered] {
+    background-color: var(--color-hover);
+  }
+
+  &[data-selected] {
+    background-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
