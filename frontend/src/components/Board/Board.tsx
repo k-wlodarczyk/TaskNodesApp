@@ -10,29 +10,38 @@ import { TASK_STATUS_LABELS, TASK_STATUSES, type Task } from "../../types/task";
 import { useEffect, useMemo, useState } from "react";
 import { getTasks } from "../../api";
 import TaskCard from "../TaskCard/TaskCard";
-import CreateTaskDialog from "../CreateTaskDialog/CreateTaskDialog";
+import TaskDialog from "../TaskDialog/TaskDialog";
 import type { TaskNode } from "../../types/node";
 import { getNodePath } from "../../utils/getNodePath";
-
-type BoardProps = {
-  nodes: TaskNode[];
-  selectedNode: TaskNode | null;
-};
+import { Outlet, useParams } from "react-router";
 
 type TasksResult =
   | { nodeId: string; status: "success"; tasks: Task[] }
   | { nodeId: string; status: "error"; message: string };
 
-export default function Board({ nodes, selectedNode }: BoardProps) {
+type BoardProps = {
+  nodes: TaskNode[];
+};
+
+export type BoardOutletContext = {
+  tasks: Task[] | null;
+  nodesById: Map<string, TaskNode>;
+};
+
+export default function Board({ nodes }: BoardProps) {
+  const { nodeId } = useParams();
   const [result, setResult] = useState<TasksResult | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-  const selectedNodeId = selectedNode?._id ?? null;
 
   const nodesById = useMemo(
     () => new Map(nodes.map((node) => [node._id, node])),
     [nodes],
   );
+
+  const selectedNodeId = nodeId ?? null;
+  const selectedNode = selectedNodeId
+    ? (nodesById.get(selectedNodeId) ?? null)
+    : null;
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -87,10 +96,7 @@ export default function Board({ nodes, selectedNode }: BoardProps) {
             Create task
           </Button>
           {selectedNode && (
-            <CreateTaskDialog
-              node={selectedNode}
-              onCreated={handleTaskCreated}
-            />
+            <TaskDialog node={selectedNode} onCreated={handleTaskCreated} />
           )}
         </DialogTrigger>
       </div>
@@ -128,6 +134,7 @@ export default function Board({ nodes, selectedNode }: BoardProps) {
                           current.nodeId,
                           nodesById,
                         )}
+                        href={`/nodes/${current.nodeId}/tasks/${task._id}`}
                       />
                     </li>
                   ))}
@@ -137,6 +144,14 @@ export default function Board({ nodes, selectedNode }: BoardProps) {
           })}
         </div>
       )}
+      <Outlet
+        context={
+          {
+            tasks: current?.status === "success" ? current.tasks : null,
+            nodesById,
+          } satisfies BoardOutletContext
+        }
+      />
     </main>
   );
 }

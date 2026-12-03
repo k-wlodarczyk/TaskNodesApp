@@ -2,6 +2,7 @@ import { CalendarDays } from "lucide-react";
 import type { Task } from "../../types/task";
 import styles from "./TaskCard.module.scss";
 import { APP_LOCALE } from "../../config/locale";
+import { Link } from "react-aria-components";
 
 const deadlineFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
   day: "numeric",
@@ -14,9 +15,10 @@ const deadlineFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
 type TaskCardProps = {
   task: Task;
   nodePath: string[];
+  href: string;
 };
 
-export default function TaskCard({ task, nodePath }: TaskCardProps) {
+export default function TaskCard({ task, nodePath, href }: TaskCardProps) {
   const pathLabel = nodePath.join(" → ");
 
   return (
@@ -27,7 +29,11 @@ export default function TaskCard({ task, nodePath }: TaskCardProps) {
         </p>
       )}
 
-      <h4 className={styles.title}>{task.title}</h4>
+      <h4 className={styles.title}>
+        <Link href={href} className={styles.titleLink}>
+          {task.title}
+        </Link>
+      </h4>
 
       {task.description && (
         <p className={styles.description}>{task.description}</p>

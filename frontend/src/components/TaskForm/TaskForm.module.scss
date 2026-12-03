@@ -1,6 +1,13 @@
 @use "../../styles/functions" as *;
 @use "../../styles/mixins" as *;
 
+@mixin read-only-field {
+  border-color: transparent;
+  background-color: var(--color-bg);
+  box-shadow: none;
+  cursor: default;
+}
+
 .form {
   display: flex;
   flex-direction: column;
@@ -40,6 +47,25 @@
   &[data-invalid] {
     border-color: var(--color-danger);
   }
+
+  &[readonly] {
+    @include read-only-field;
+    resize: none;
+    caret-color: transparent;
+  }
+
+  &[readonly]:focus-visible {
+    border-color: var(--color-focus);
+  }
+}
+
+.readOnlyValue {
+  @include read-only-field;
+  padding: rem(8px) rem(12px);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: rem(14px);
+  color: var(--color-text-muted);
 }
 
 .fieldError {
@@ -64,6 +90,11 @@
   &[data-focus-visible] {
     border-color: var(--color-focus);
     box-shadow: 0 0 0 1px var(--color-focus);
+  }
+
+  &[data-disabled] {
+    @include read-only-field;
+    color: inherit;
   }
 }
 
@@ -167,6 +198,10 @@
   &[data-invalid] {
     border-color: var(--color-danger);
   }
+
+  .field[data-readonly] & {
+    @include read-only-field;
+  }
 }
 
 .dateInput {
@@ -187,6 +222,15 @@
   &[data-focused] {
     background-color: var(--color-primary);
     color: var(--color-primary-text);
+  }
+
+  &[data-readonly] {
+    caret-color: transparent;
+
+    &[data-focused] {
+      background-color: transparent;
+      color: inherit;
+    }
   }
 }
 

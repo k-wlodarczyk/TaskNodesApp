@@ -1,30 +1,49 @@
+import {
+  Navigate,
+  Route,
+  Routes,
+  useHref,
+  useMatch,
+  useNavigate,
+} from "react-router";
+import { RouterProvider } from "react-aria-components";
 import Header from "./components/Header/Header";
-import styles from "./App.module.scss";
 import Sidebar from "./components/Sidebar/Sidebar";
 import Board from "./components/Board/Board";
-import { useState } from "react";
+
 import { useNodes } from "./hooks/useNodes";
+import styles from "./App.module.scss";
+import TaskPreview from "./components/TaskPreview/TaskPreview";
 
 function App() {
   const { nodes, isLoading, error } = useNodes();
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  const selectedNode =
-    nodes.find((node) => node._id === selectedNodeId) ?? null;
+  const nodeMatch = useMatch("/nodes/:nodeId/*");
+  const selectedNodeId = nodeMatch?.params.nodeId ?? null;
+
   return (
-    <div className={styles.shell}>
-      <Header />
-      <div className={styles.workspace}>
-        <Sidebar
-          nodes={nodes}
-          isLoading={isLoading}
-          error={error}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={setSelectedNodeId}
-        />
-        <Board nodes={nodes} selectedNode={selectedNode} />
+    <RouterProvider navigate={navigate} useHref={useHref}>
+      <div className={styles.shell}>
+        <Header />
+        <div className={styles.workspace}>
+          <Sidebar
+            nodes={nodes}
+            isLoading={isLoading}
+            error={error}
+            selectedNodeId={selectedNodeId}
+            onSelectNode={(nodeId) => navigate(`/nodes/${nodeId}`)}
+          />
+          <Routes>
+            <Route path="/" element={<Board nodes={nodes} />} />
+            <Route path="/nodes/:nodeId" element={<Board nodes={nodes} />}>
+              <Route path="tasks/:taskId" element={<TaskPreview />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </div>
-    </div>
+    </RouterProvider>
   );
 }
 
