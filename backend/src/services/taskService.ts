@@ -1,8 +1,9 @@
 import { Types } from "mongoose";
 import { Node } from "../models/nodeModel";
-import { Task, TaskStatus } from "../models/taskModel";
+import { Task } from "../models/taskModel";
 import { AppError } from "../utils/AppError";
 import { withDuplicateMessage } from "../utils/mongoErrors";
+import { TaskStatus } from "../domain/taskStatus";
 
 interface CreateTaskInput {
   userId: string;
@@ -17,6 +18,16 @@ interface CreateTaskInput {
 interface GetTasksOfNodeInput {
   userId: string;
   nodeId: string;
+}
+
+interface UpdateTaskInput {
+  taskId: string;
+  userId: string;
+  title?: string;
+  description?: string;
+  status?: TaskStatus;
+  deadline?: string | null;
+  nodeId?: string;
 }
 
 function resolveAssignee(
@@ -86,4 +97,47 @@ export async function getTasksOfNode({ userId, nodeId }: GetTasksOfNodeInput) {
   const nodeIds = [node._id, ...descendants.map((d) => d._id)];
 
   return Task.find({ nodeId: { $in: nodeIds } }).sort({ nodeId: 1, order: 1 });
+}
+
+export async function updateTask({
+  taskId,
+  userId,
+  title,
+  description,
+  status,
+  deadline,
+  nodeId,
+}: UpdateTaskInput) {
+  const task = await Task.findById(taskId);
+
+  const isOwner =
+    task !== null &&
+    (await Node.exists({ _id: task.nodeId, ownerId: userId })) !== null;
+
+  if (!task || !isOwner) {
+    throw new AppError("Task not found", 404);
+  }
+
+  if (nodeId !== undefined && nodeId !== task.nodeId.toString()) {
+    const node = await Node.findOne({ _id: nodeId, ownerId: userId });
+
+    if (!node) {
+      throw new AppError("Node not found", 404);
+    }
+
+    task.nodeId = node._id;
+    task.order = await getNextOrder(node._id);
+  }
+
+  if (title !== undefined) task.title = title;
+  if (description !== undefined) task.description = description;
+  if (status !== undefined) task.status = status;
+  if (deadline !== undefined) {
+    task.deadline = deadline === null ? null : new Date(deadline);
+  }
+
+  return withDuplicateMessage(
+    task.save(),
+    `Task: '${task.title}' already exists in this node.`,
+  );
 }

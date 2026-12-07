@@ -119,3 +119,95 @@ Response `400`:
   "message": "nodeId query parameter is required"
 }
 ```
+
+## Tasks – updating a task
+
+**Endpoint:** `PATCH /tasks/:id`
+
+Partial update: send only the fields that change. Omitted fields stay unchanged.
+Sending the current values is allowed and returns the unchanged task.
+
+### Fields
+
+- **Title** – optional, non-empty, max 200 characters, unique within the node.
+- **Description** – optional, max 5000 characters, can be empty.
+- **Status** – optional, one of the task statuses.
+- **Deadline** – optional. ISO 8601 date-time with timezone, or `null` to remove it.
+- **Node** – optional. Must belong to the current user.
+  The task is moved to the end of the new node's list.
+- Any other field (`createdBy`, `order`, `assigneeId`, ...) is ignored.
+
+### Errors
+
+| Case                                           | Response           |
+| ---------------------------------------------- | ------------------ |
+| Missing user                                   | 401                |
+| No known fields in the body                    | 400                |
+| Invalid type, empty title, status, deadline    | 400                |
+| Invalid task or node id format                 | 400                |
+| Task not found or owned by another user        | 404                |
+| Target node not found or owned by another user | 404                |
+| Title already exists in the target node        | 409                |
+| Success                                        | 200 + updated task |
+
+### Example - success
+
+Request (change status and remove the deadline, title stays unchanged):
+
+```http
+PATCH /tasks/6af98f188668d020ed807717
+x-user-id: 64b000000000000000000002
+Content-Type: application/json
+
+{
+  "status": "in_progress",
+  "deadline": null
+}
+```
+
+Response `200`:
+
+```json
+{
+  "status": "success",
+  "data": {
+    "task": {
+      "_id": "6af98f188668d020ed807717",
+      "title": "Buy milk",
+      "description": "",
+      "status": "in_progress",
+      "deadline": null,
+      "createdBy": "64b000000000000000000002",
+      "assigneeId": "64b000000000000000000002",
+      "nodeId": "6af98edd8668d020ed807716",
+      "order": 0,
+      "createdAt": "2026-11-15T10:53:12.706Z",
+      "updatedAt": "2026-12-04T22:43:57.274Z",
+      "__v": 0
+    }
+  }
+}
+```
+
+### Example - error
+
+Request:
+
+```http
+PATCH /tasks/6af98f188668d020ed807717
+x-user-id: 64b000000000000000000002
+Content-Type: application/json
+
+{
+  "title": "Pay bills"
+}
+```
+
+Response `409` (another task in this node already has this title):
+
+```json
+{
+  "status": "fail",
+  "message": "Task: 'Pay bills' already exists in this node."
+}
+```

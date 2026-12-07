@@ -1,12 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-
-export const TASK_STATUSES = [
-  "to_do",
-  "in_progress",
-  "done",
-  "cancelled",
-] as const;
-export type TaskStatus = (typeof TASK_STATUSES)[number];
+import { TASK_STATUSES } from "../domain/taskStatus";
 
 const taskSchema = new mongoose.Schema(
   {

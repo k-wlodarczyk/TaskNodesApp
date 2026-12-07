@@ -1,9 +1,27 @@
 import type { Request, Response } from "express";
 import { AppError } from "../utils/AppError";
-import { createTask, getTasksOfNode } from "../services/taskService";
+import {
+  createTask,
+  getTasksOfNode,
+  updateTask,
+} from "../services/taskService";
+import { isTaskStatus, TASK_STATUSES } from "../domain/taskStatus";
 
 const ISO_DATETIME_WITH_TZ =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+function assertValidDeadline(deadline: unknown) {
+  if (
+    deadline !== undefined &&
+    deadline !== null &&
+    (typeof deadline !== "string" || !ISO_DATETIME_WITH_TZ.test(deadline))
+  ) {
+    throw new AppError(
+      "Deadline must be an ISO date-time with timezone, e.g. 2026-11-20T23:59:00Z",
+      400,
+    );
+  }
+}
 
 export async function createTaskHandler(req: Request, res: Response) {
   const userId = req.header("x-user-id");
@@ -23,16 +41,7 @@ export async function createTaskHandler(req: Request, res: Response) {
     throw new AppError("nodeId is required", 400);
   }
 
-  if (
-    deadline !== undefined &&
-    deadline !== null &&
-    (typeof deadline !== "string" || !ISO_DATETIME_WITH_TZ.test(deadline))
-  ) {
-    throw new AppError(
-      "Deadline must be an ISO 8601 date-time with timezone, e.g. 2026-11-20T22:59:00Z",
-      400,
-    );
-  }
+  assertValidDeadline(deadline);
 
   const task = await createTask({
     nodeId,
@@ -67,5 +76,62 @@ export async function getTasksHandler(req: Request, res: Response) {
   res.status(200).json({
     status: "success",
     data: { tasks },
+  });
+}
+
+export async function updateTaskHandler(
+  req: Request<{ id: string }>,
+  res: Response,
+) {
+  const userId = req.header("x-user-id");
+
+  if (!userId) {
+    throw new AppError("Missing x-user-id header", 401);
+  }
+
+  const { title, description, status, deadline, nodeId } = req.body ?? {};
+
+  if (title !== undefined && (typeof title !== "string" || !title.trim())) {
+    throw new AppError("title must be a non-empty string", 400);
+  }
+
+  if (description !== undefined && typeof description !== "string") {
+    throw new AppError("description must be a string", 400);
+  }
+
+  if (status !== undefined && !isTaskStatus(status)) {
+    throw new AppError(
+      `Invalid status: ${status}. Status must be one of: ${TASK_STATUSES.join(", ")}`,
+      400,
+    );
+  }
+
+  if (nodeId !== undefined && typeof nodeId !== "string") {
+    throw new AppError("nodeId must be a string", 400);
+  }
+
+  assertValidDeadline(deadline);
+
+  const hasChanges = [title, description, status, deadline, nodeId].some(
+    (value) => value !== undefined,
+  );
+
+  if (!hasChanges) {
+    throw new AppError("No fields to update", 400);
+  }
+
+  const task = await updateTask({
+    taskId: req.params.id,
+    userId,
+    title,
+    description,
+    status,
+    deadline,
+    nodeId,
+  });
+
+  res.status(200).json({
+    status: "success",
+    data: { task },
   });
 }
