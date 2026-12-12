@@ -1,13 +1,6 @@
 @use "../../styles/functions" as *;
 @use "../../styles/mixins" as *;
 
-@mixin read-only-field {
-  border-color: transparent;
-  background-color: var(--color-bg);
-  box-shadow: none;
-  cursor: default;
-}
-
 .selectButton {
   @include button-reset;
   display: flex;
