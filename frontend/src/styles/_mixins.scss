@@ -11,3 +11,10 @@
     outline-offset: 2px;
   }
 }
+
+@mixin read-only-field {
+  border-color: transparent;
+  background-color: var(--color-bg);
+  box-shadow: none;
+  cursor: default;
+}

@@ -1,16 +1,8 @@
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  Heading,
-  Modal,
-  ModalOverlay,
-} from "react-aria-components";
-import { X } from "lucide-react";
+import FormDialog from "../FormDialog/FormDialog";
 import TaskForm, { type TaskFormMode } from "../TaskForm/TaskForm";
 import type { Task } from "../../types/task";
 import type { TaskNode } from "../../types/node";
-import styles from "./TaskDialog.module.scss";
 
 type TaskDialogProps = {
   node: TaskNode;
@@ -45,51 +37,32 @@ export default function TaskDialog({
   }
 
   return (
-    <ModalOverlay
+    <FormDialog
+      title={TITLES[mode]}
+      subtitle={
+        mode !== "edit" && (
+          <>
+            Node: <strong>{node.name}</strong>
+          </>
+        )
+      }
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       isDismissable={mode === "view"}
-      className={styles.overlay}
     >
-      <Modal className={styles.modal}>
-        <Dialog className={styles.dialog}>
-          {({ close }) => (
-            <>
-              <header className={styles.header}>
-                <div>
-                  <Heading slot="title" className={styles.title}>
-                    {TITLES[mode]}
-                  </Heading>
-                  {mode !== "edit" && (
-                    <p className={styles.subtitle}>
-                      Node: <strong>{node.name}</strong>
-                    </p>
-                  )}
-                </div>
-                <Button
-                  className={styles.closeBtn}
-                  aria-label="Close"
-                  onPress={close}
-                >
-                  <X size={18} aria-hidden />
-                </Button>
-              </header>
-
-              <TaskForm
-                key={mode}
-                mode={mode}
-                node={node}
-                task={task}
-                nodeOptions={nodeOptions}
-                onCreated={onCreated}
-                onUpdated={handleUpdated}
-                onEdit={() => setMode("edit")}
-                onCancel={mode === "edit" ? () => setMode("view") : close}
-              />
-            </>
-          )}
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+      {(close) => (
+        <TaskForm
+          key={mode}
+          mode={mode}
+          node={node}
+          task={task}
+          nodeOptions={nodeOptions}
+          onCreated={onCreated}
+          onUpdated={handleUpdated}
+          onEdit={() => setMode("edit")}
+          onCancel={mode === "edit" ? () => setMode("view") : close}
+        />
+      )}
+    </FormDialog>
   );
 }

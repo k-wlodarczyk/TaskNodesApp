@@ -45,6 +45,7 @@ import {
 } from "../../types/task";
 import type { TaskNode } from "../../types/node";
 import ClearDateButton from "../ClearDateButton/ClearDateButton";
+import formStyles from "../../styles/form.module.scss";
 import styles from "./TaskForm.module.scss";
 
 export type TaskFormMode = "create" | "view" | "edit";
@@ -159,7 +160,7 @@ export default function TaskForm({
 
   return (
     <Form
-      className={styles.form}
+      className={formStyles.form}
       onSubmit={handleSubmit}
       validationErrors={fieldErrors}
     >
@@ -169,9 +170,9 @@ export default function TaskForm({
           defaultValue={task?.nodeId}
           isRequired
           onChange={() => setFieldErrors({})}
-          className={styles.field}
+          className={formStyles.field}
         >
-          <Label className={styles.label}>Node</Label>
+          <Label className={formStyles.label}>Node</Label>
           <Button className={styles.selectButton}>
             <SelectValue />
             <ChevronDown size={16} aria-hidden />
@@ -200,16 +201,16 @@ export default function TaskForm({
         autoFocus={!isReadOnly}
         isReadOnly={isReadOnly}
         defaultValue={task?.title}
-        className={styles.field}
+        className={formStyles.field}
       >
-        <Label className={styles.label}>
+        <Label className={formStyles.label}>
           {isReadOnly ? "Title" : "Title (required)"}
         </Label>
         <Input
-          className={styles.input}
+          className={formStyles.input}
           placeholder={isReadOnly ? undefined : "Enter task title..."}
         />
-        <FieldError className={styles.fieldError} />
+        <FieldError className={formStyles.fieldError} />
       </TextField>
 
       <TextField
@@ -217,11 +218,11 @@ export default function TaskForm({
         maxLength={5000}
         isReadOnly={isReadOnly}
         defaultValue={task?.description}
-        className={styles.field}
+        className={formStyles.field}
       >
-        <Label className={styles.label}>Description</Label>
+        <Label className={formStyles.label}>Description</Label>
         <TextArea
-          className={styles.input}
+          className={formStyles.input}
           rows={4}
           placeholder={isReadOnly ? undefined : "Enter description..."}
         />
@@ -231,9 +232,9 @@ export default function TaskForm({
         name="status"
         defaultValue={task?.status ?? "to_do"}
         isDisabled={isReadOnly}
-        className={styles.field}
+        className={formStyles.field}
       >
-        <Label className={styles.label}>Status</Label>
+        <Label className={formStyles.label}>Status</Label>
         <Button className={styles.selectButton}>
           <SelectValue />
           {!isReadOnly && <ChevronDown size={16} aria-hidden />}
@@ -250,9 +251,9 @@ export default function TaskForm({
       </Select>
 
       {isReadOnly && !task?.deadline ? (
-        <div className={styles.field}>
-          <span className={styles.label}>Deadline</span>
-          <p className={styles.readOnlyValue}>No deadline</p>
+        <div className={formStyles.field}>
+          <span className={formStyles.label}>Deadline</span>
+          <p className={formStyles.readOnlyValue}>No deadline</p>
         </div>
       ) : (
         <DatePicker
@@ -261,9 +262,9 @@ export default function TaskForm({
           placeholderValue={defaultDeadline}
           defaultValue={toDeadlineValue(task?.deadline)}
           isReadOnly={isReadOnly}
-          className={styles.field}
+          className={formStyles.field}
         >
-          <Label className={styles.label}>Deadline</Label>
+          <Label className={formStyles.label}>Deadline</Label>
           <Group className={styles.dateField}>
             <DateInput ref={deadlineInputRef} className={styles.dateInput}>
               {(segment) => (
@@ -288,7 +289,7 @@ export default function TaskForm({
               )}
             </div>
           </Group>
-          <FieldError className={styles.fieldError} />
+          <FieldError className={formStyles.fieldError} />
 
           <Popover className={styles.calendarPopover}>
             <Dialog className={styles.calendarDialog}>
@@ -313,22 +314,22 @@ export default function TaskForm({
         </DatePicker>
       )}
 
-      <div className={styles.actions}>
+      <div className={formStyles.actions}>
         <Button
-          className={styles.secondaryBtn}
+          className={formStyles.secondaryBtn}
           onPress={onCancel}
           isDisabled={isSubmitting}
         >
           {mode === "edit" ? "Discard changes" : "Cancel"}
         </Button>
         {isReadOnly ? (
-          <Button className={styles.primaryBtn} onPress={onEdit}>
+          <Button className={formStyles.primaryBtn} onPress={onEdit}>
             Edit task
           </Button>
         ) : (
           <Button
             type="submit"
-            className={styles.primaryBtn}
+            className={formStyles.primaryBtn}
             isPending={isSubmitting}
           >
             {mode === "edit"
@@ -343,7 +344,7 @@ export default function TaskForm({
       </div>
 
       {formError && (
-        <p role="alert" className={styles.formError}>
+        <p role="alert" className={formStyles.formError}>
           {formError}
         </p>
       )}
