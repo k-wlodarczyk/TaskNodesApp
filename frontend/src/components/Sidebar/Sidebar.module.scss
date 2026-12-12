@@ -108,7 +108,31 @@
 }
 
 .label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rowAction {
+  @include button-reset;
+  @include focus-ring;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: rem(2px);
+  border-radius: rem(4px);
+  color: var(--color-text-muted);
+  opacity: 0;
+
+  .item[data-hovered] &,
+  .item:focus-within &,
+  &[data-focus-visible] {
+    opacity: 1;
+  }
+
+  &[data-hovered] {
+    background-color: var(--color-hover);
+    color: var(--color-text);
+  }
 }

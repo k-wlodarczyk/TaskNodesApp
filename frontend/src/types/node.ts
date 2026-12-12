@@ -9,3 +9,8 @@ export type TaskNode = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type CreateNodeInput = {
+  name: string;
+  parentId?: string | null;
+};

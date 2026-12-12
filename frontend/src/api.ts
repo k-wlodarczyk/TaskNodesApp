@@ -1,4 +1,4 @@
-import type { TaskNode } from "./types/node";
+import type { CreateNodeInput, TaskNode } from "./types/node";
 import type { CreateTaskInput, Task, UpdateTaskInput } from "./types/task";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -73,6 +73,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 export async function getNodes(): Promise<TaskNode[]> {
   const data = await request<{ nodes: TaskNode[] }>("/nodes");
   return data.nodes;
+}
+
+export async function createNode(input: CreateNodeInput): Promise<TaskNode> {
+  const data = await request<{ node: TaskNode }>("/nodes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  return data.node;
 }
 
 export async function getTasks(nodeId: string): Promise<Task[]> {

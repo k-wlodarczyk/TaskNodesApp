@@ -27,5 +27,9 @@ export function useNodes() {
     };
   }, []);
 
-  return { nodes, isLoading, error };
+  function addNode(node: TaskNode) {
+    setNodes((prev) => [...prev, node]);
+  }
+
+  return { nodes, isLoading, error, addNode };
 }
