@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Button,
   Dialog,
@@ -6,7 +7,7 @@ import {
   ModalOverlay,
 } from "react-aria-components";
 import { X } from "lucide-react";
-import TaskForm from "../TaskForm/TaskForm";
+import TaskForm, { type TaskFormMode } from "../TaskForm/TaskForm";
 import type { Task } from "../../types/task";
 import type { TaskNode } from "../../types/node";
 import styles from "./TaskDialog.module.scss";
@@ -14,23 +15,40 @@ import styles from "./TaskDialog.module.scss";
 type TaskDialogProps = {
   node: TaskNode;
   task?: Task;
+  nodeOptions?: TaskNode[];
   onCreated?: (task: Task) => void;
+  onUpdated?: (task: Task) => void;
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
+};
+
+const TITLES: Record<TaskFormMode, string> = {
+  create: "Create task",
+  view: "Task details",
+  edit: "Edit task",
 };
 
 export default function TaskDialog({
   node,
   task,
+  nodeOptions,
   onCreated,
+  onUpdated,
   isOpen,
   onOpenChange,
 }: TaskDialogProps) {
+  const [mode, setMode] = useState<TaskFormMode>(task ? "view" : "create");
+
+  function handleUpdated(updated: Task) {
+    onUpdated?.(updated);
+    setMode("view");
+  }
+
   return (
     <ModalOverlay
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      isDismissable={task !== undefined}
+      isDismissable={mode === "view"}
       className={styles.overlay}
     >
       <Modal className={styles.modal}>
@@ -40,11 +58,13 @@ export default function TaskDialog({
               <header className={styles.header}>
                 <div>
                   <Heading slot="title" className={styles.title}>
-                    {task ? "Task details" : "Create task"}
+                    {TITLES[mode]}
                   </Heading>
-                  <p className={styles.subtitle}>
-                    Node: <strong>{node.name}</strong>
-                  </p>
+                  {mode !== "edit" && (
+                    <p className={styles.subtitle}>
+                      Node: <strong>{node.name}</strong>
+                    </p>
+                  )}
                 </div>
                 <Button
                   className={styles.closeBtn}
@@ -56,10 +76,15 @@ export default function TaskDialog({
               </header>
 
               <TaskForm
+                key={mode}
+                mode={mode}
                 node={node}
                 task={task}
+                nodeOptions={nodeOptions}
                 onCreated={onCreated}
-                onCancel={close}
+                onUpdated={handleUpdated}
+                onEdit={() => setMode("edit")}
+                onCancel={mode === "edit" ? () => setMode("view") : close}
               />
             </>
           )}

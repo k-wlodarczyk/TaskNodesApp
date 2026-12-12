@@ -13,6 +13,7 @@ import TaskCard from "../TaskCard/TaskCard";
 import TaskDialog from "../TaskDialog/TaskDialog";
 import type { TaskNode } from "../../types/node";
 import { getNodePath } from "../../utils/getNodePath";
+import { flattenNodeTree } from "../../utils/flattenNodeTree";
 import { Outlet, useParams } from "react-router";
 
 type TasksResult =
@@ -26,6 +27,8 @@ type BoardProps = {
 export type BoardOutletContext = {
   tasks: Task[] | null;
   nodesById: Map<string, TaskNode>;
+  nodeOptions: TaskNode[];
+  onTaskUpdated: (task: Task) => void;
 };
 
 export default function Board({ nodes }: BoardProps) {
@@ -37,6 +40,8 @@ export default function Board({ nodes }: BoardProps) {
     () => new Map(nodes.map((node) => [node._id, node])),
     [nodes],
   );
+
+  const nodeOptions = useMemo(() => flattenNodeTree(nodes), [nodes]);
 
   const selectedNodeId = nodeId ?? null;
   const selectedNode = selectedNodeId
@@ -80,6 +85,24 @@ export default function Board({ nodes }: BoardProps) {
         ? { ...prev, tasks: [...prev.tasks, task] }
         : prev,
     );
+  }
+
+  function handleTaskUpdated(task: Task) {
+    setResult((prev) => {
+      if (prev?.status !== "success") return prev;
+
+      const taskNode = nodesById.get(task.nodeId);
+      const isInSubtree =
+        task.nodeId === prev.nodeId ||
+        (taskNode?.ancestors.includes(prev.nodeId) ?? false);
+
+      return {
+        ...prev,
+        tasks: isInSubtree
+          ? prev.tasks.map((t) => (t._id === task._id ? task : t))
+          : prev.tasks.filter((t) => t._id !== task._id),
+      };
+    });
   }
 
   return (
@@ -149,6 +172,8 @@ export default function Board({ nodes }: BoardProps) {
           {
             tasks: current?.status === "success" ? current.tasks : null,
             nodesById,
+            nodeOptions,
+            onTaskUpdated: handleTaskUpdated,
           } satisfies BoardOutletContext
         }
       />

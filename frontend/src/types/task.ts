@@ -35,3 +35,11 @@ export type CreateTaskInput = {
   status?: TaskStatus;
   deadline?: string;
 };
+
+export type UpdateTaskInput = {
+  nodeId?: string;
+  title?: string;
+  description?: string;
+  status?: TaskStatus;
+  deadline?: string | null;
+};

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   Button,
   Calendar,
@@ -36,7 +36,7 @@ import {
   today,
   toCalendarDateTime,
 } from "@internationalized/date";
-import { ApiError, createTask } from "../../api";
+import { ApiError, createTask, updateTask } from "../../api";
 import {
   TASK_STATUS_LABELS,
   TASK_STATUSES,
@@ -47,10 +47,16 @@ import type { TaskNode } from "../../types/node";
 import ClearDateButton from "../ClearDateButton/ClearDateButton";
 import styles from "./TaskForm.module.scss";
 
+export type TaskFormMode = "create" | "view" | "edit";
+
 type TaskFormProps = {
+  mode: TaskFormMode;
   node: TaskNode;
   task?: Task;
+  nodeOptions?: TaskNode[];
   onCreated?: (task: Task) => void;
+  onUpdated?: (task: Task) => void;
+  onEdit?: () => void;
   onCancel: () => void;
 };
 
@@ -70,9 +76,13 @@ function toDeadlineValue(deadline: string | null | undefined) {
 }
 
 export default function TaskForm({
+  mode,
   node,
   task,
+  nodeOptions = [],
   onCreated,
+  onUpdated,
+  onEdit,
   onCancel,
 }: TaskFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,7 +91,7 @@ export default function TaskForm({
 
   const deadlineInputRef = useRef<HTMLDivElement>(null);
 
-  const isReadOnly = task !== undefined;
+  const isReadOnly = mode === "view";
 
   const defaultDeadline = toCalendarDateTime(
     today(getLocalTimeZone()),
@@ -96,32 +106,51 @@ export default function TaskForm({
       setFieldErrors({ deadline: "Enter a complete date and time." });
       return;
     }
-
     const formData = new FormData(event.currentTarget);
     const deadlineValue = String(formData.get("deadline") ?? "");
     const deadline = deadlineValue
       ? new Date(deadlineValue).toISOString()
       : undefined;
 
+    const fields = {
+      title: String(formData.get("title")),
+      description: String(formData.get("description") ?? ""),
+      status: formData.get("status") as TaskStatus,
+    };
+
     setIsSubmitting(true);
 
     try {
-      const created = await createTask({
-        nodeId: node._id,
-        title: String(formData.get("title")),
-        description: String(formData.get("description") ?? ""),
-        status: formData.get("status") as TaskStatus,
-        deadline,
-      });
-      onCreated?.(created);
+      if (mode === "edit" && task) {
+        const updated = await updateTask(task._id, {
+          ...fields,
+          nodeId: String(formData.get("nodeId")),
+          deadline: deadline ?? null,
+        });
+        onUpdated?.(updated);
+      } else {
+        const created = await createTask({
+          ...fields,
+          nodeId: node._id,
+          deadline,
+        });
+        onCreated?.(created);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.statusCode === 409) {
         setFieldErrors({
-          title: "A task with this title already exists in this node.",
+          title:
+            mode === "edit"
+              ? "A task with this title already exists in the selected node."
+              : "A task with this title already exists in this node.",
         });
       } else {
-        console.error("Failed to create task:", err);
-        setFormError("Could not create task. Please try again.");
+        console.error("Failed to save task:", err);
+        setFormError(
+          mode === "edit"
+            ? "Could not save changes. Please try again."
+            : "Could not create task. Please try again.",
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -134,6 +163,35 @@ export default function TaskForm({
       onSubmit={handleSubmit}
       validationErrors={fieldErrors}
     >
+      {mode === "edit" && (
+        <Select
+          name="nodeId"
+          defaultValue={task?.nodeId}
+          isRequired
+          onChange={() => setFieldErrors({})}
+          className={styles.field}
+        >
+          <Label className={styles.label}>Node</Label>
+          <Button className={styles.selectButton}>
+            <SelectValue />
+            <ChevronDown size={16} aria-hidden />
+          </Button>
+          <Popover className={styles.popover}>
+            <ListBox className={styles.listBox} items={nodeOptions}>
+              {(option) => (
+                <ListBoxItem
+                  id={option._id}
+                  textValue={option.name}
+                  className={`${styles.option} ${styles.nodeOption}`}
+                  style={{ "--depth": option.depth } as CSSProperties}
+                >
+                  {option.name}
+                </ListBoxItem>
+              )}
+            </ListBox>
+          </Popover>
+        </Select>
+      )}
       <TextField
         name="title"
         isRequired
@@ -261,17 +319,25 @@ export default function TaskForm({
           onPress={onCancel}
           isDisabled={isSubmitting}
         >
-          Cancel
+          {mode === "edit" ? "Discard changes" : "Cancel"}
         </Button>
         {isReadOnly ? (
-          <Button className={styles.primaryBtn}>Edit</Button>
+          <Button className={styles.primaryBtn} onPress={onEdit}>
+            Edit task
+          </Button>
         ) : (
           <Button
             type="submit"
             className={styles.primaryBtn}
             isPending={isSubmitting}
           >
-            {isSubmitting ? "Creating..." : "Create task"}
+            {mode === "edit"
+              ? isSubmitting
+                ? "Saving..."
+                : "Save changes"
+              : isSubmitting
+                ? "Creating..."
+                : "Create task"}
           </Button>
         )}
       </div>

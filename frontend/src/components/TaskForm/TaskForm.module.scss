@@ -134,6 +134,10 @@
   }
 }
 
+.nodeOption {
+  padding-inline-start: calc(#{rem(8px)} + var(--depth) * #{rem(16px)});
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

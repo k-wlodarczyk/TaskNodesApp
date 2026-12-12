@@ -9,7 +9,8 @@ import type { BoardOutletContext } from "../Board/Board";
 
 export default function TaskPreview() {
   const { taskId } = useParams();
-  const { tasks, nodesById } = useOutletContext<BoardOutletContext>();
+  const { tasks, nodesById, nodeOptions, onTaskUpdated } =
+    useOutletContext<BoardOutletContext>();
   const navigate = useNavigate();
 
   if (tasks === null || nodesById.size === 0) return null;
@@ -23,6 +24,8 @@ export default function TaskPreview() {
     <TaskDialog
       node={node}
       task={task}
+      nodeOptions={nodeOptions}
+      onUpdated={onTaskUpdated}
       isOpen
       onOpenChange={(isOpen) => {
         if (!isOpen) navigate("..");
