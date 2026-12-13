@@ -46,22 +46,9 @@
 }
 
 .primaryBtn {
-  @include button-reset;
   @include focus-ring;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: rem(6px);
-  padding: rem(8px) rem(14px);
-  border-radius: var(--radius);
-  background-color: var(--color-primary);
-  color: var(--color-primary-text);
-  font-size: rem(14px);
-  font-weight: 500;
-
-  &[data-hovered] {
-    background-color: var(--color-primary-hover);
-  }
+  @include btn;
+  @include btn-primary;
 
   &[data-disabled] {
     opacity: 0.5;

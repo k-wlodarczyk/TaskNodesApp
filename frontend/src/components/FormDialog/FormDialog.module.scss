@@ -49,16 +49,6 @@
 }
 
 .closeBtn {
-  @include button-reset;
+  @include icon-btn;
   @include focus-ring;
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: rem(4px);
-  border-radius: rem(6px);
-  color: var(--color-text-muted);
-
-  &[data-hovered] {
-    background-color: var(--color-hover);
-    color: var(--color-text);
-  }
 }

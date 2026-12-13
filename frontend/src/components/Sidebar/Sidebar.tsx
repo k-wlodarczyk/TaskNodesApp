@@ -94,11 +94,11 @@ export default function Sidebar({
       <div className={styles.header}>
         <h2 className={styles.title}>Nodes</h2>
         <Button
-          className={styles.iconBtn}
-          aria-label="Add node"
+          className={styles.addRootNodeBtn}
           onPress={() => openCreateDialog(null)}
         >
-          <Plus size={16} />
+          <Plus size={16} aria-hidden />
+          Root node
         </Button>
       </div>
 

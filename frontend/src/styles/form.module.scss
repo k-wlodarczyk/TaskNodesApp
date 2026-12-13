@@ -73,18 +73,9 @@
 }
 
 .primaryBtn {
-  @include button-reset;
   @include focus-ring;
-  padding: rem(8px) rem(14px);
-  border-radius: var(--radius);
-  background-color: var(--color-primary);
-  color: var(--color-primary-text);
-  font-size: rem(14px);
-  font-weight: 500;
-
-  &[data-hovered] {
-    background-color: var(--color-primary-hover);
-  }
+  @include btn;
+  @include btn-primary;
 
   &[data-pending] {
     opacity: 0.7;
@@ -93,18 +84,9 @@
 }
 
 .secondaryBtn {
-  @include button-reset;
   @include focus-ring;
-  padding: rem(8px) rem(14px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background-color: var(--color-surface);
-  font-size: rem(14px);
-  font-weight: 500;
-
-  &[data-hovered] {
-    background-color: var(--color-hover);
-  }
+  @include btn;
+  @include btn-secondary;
 }
 
 .formError {

@@ -1,9 +1,4 @@
-@mixin button-reset {
-  border: none;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
+@use "./functions" as *;
 
 @mixin focus-ring {
   &[data-focus-visible] {
@@ -17,4 +12,60 @@
   background-color: var(--color-bg);
   box-shadow: none;
   cursor: default;
+}
+
+@mixin btn-reset {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@mixin btn {
+  @include btn-reset;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: rem(6px);
+  padding: rem(8px) rem(14px);
+  border-radius: var(--radius);
+  font-size: rem(14px);
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@mixin btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+
+  &[data-hovered] {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+@mixin btn-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+
+  &[data-hovered] {
+    background-color: var(--color-secondary-hover);
+  }
+}
+
+@mixin icon-btn($padding: rem(4px), $radius: rem(6px)) {
+  @include btn-reset;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: $padding;
+  border-radius: $radius;
+  color: var(--color-text-muted);
+
+  &[data-hovered] {
+    background-color: var(--color-hover);
+    color: var(--color-text);
+  }
 }

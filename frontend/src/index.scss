@@ -25,9 +25,11 @@
   // Actions
   // --color-primary: #111827;
   --color-primary: #1d4ed8;
-
   --color-primary-hover: #1e40af;
   --color-primary-text: #fff;
+
+  --color-secondary: var(--color-surface);
+  --color-secondary-hover: var(--color-hover);
 
   // Shape
   --radius: #{rem(8px)};

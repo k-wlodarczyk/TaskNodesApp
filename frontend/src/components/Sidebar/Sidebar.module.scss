@@ -26,20 +26,10 @@
   color: var(--color-text-muted);
 }
 
-.iconBtn {
-  @include button-reset;
+.addRootNodeBtn {
+  @include btn;
+  @include btn-secondary;
   @include focus-ring;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: rem(6px);
-  border-radius: rem(6px);
-  color: var(--color-text-muted);
-
-  &[data-hovered] {
-    background-color: var(--color-hover);
-    color: var(--color-text);
-  }
 }
 
 .placeholder {
@@ -82,19 +72,10 @@
 }
 
 .chevron {
-  @include button-reset;
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: rem(2px);
-  border-radius: rem(4px);
-  color: var(--color-text-muted);
+  @include icon-btn(rem(2px), rem(4px));
 
   svg {
     transition: rotate 150ms ease;
-  }
-
-  &[data-hovered] {
-    color: var(--color-text);
   }
 }
 
@@ -116,16 +97,12 @@
 }
 
 .rowAction {
-  @include button-reset;
+  @include icon-btn(rem(2px), rem(4px));
   @include focus-ring;
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: rem(2px);
-  border-radius: rem(4px);
-  color: var(--color-text-muted);
   opacity: 0;
 
   .item[data-hovered] &,
+  .item[data-selected] &,
   .item:focus-within &,
   &[data-focus-visible] {
     opacity: 1;
