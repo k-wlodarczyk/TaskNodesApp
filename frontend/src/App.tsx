@@ -16,7 +16,7 @@ import styles from "./App.module.scss";
 import TaskPreview from "./components/TaskPreview/TaskPreview";
 
 function App() {
-  const { nodes, isLoading, error, addNode } = useNodes();
+  const { nodes, isLoading, error, addNode, updateNode } = useNodes();
   const navigate = useNavigate();
 
   const nodeMatch = useMatch("/nodes/:nodeId/*");
@@ -37,6 +37,7 @@ function App() {
               addNode(node);
               navigate(`/nodes/${node._id}`);
             }}
+            onNodeUpdated={updateNode}
           />
           <Routes>
             <Route path="/" element={<Board nodes={nodes} />} />

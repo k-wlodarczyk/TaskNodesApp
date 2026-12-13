@@ -31,5 +31,9 @@ export function useNodes() {
     setNodes((prev) => [...prev, node]);
   }
 
-  return { nodes, isLoading, error, addNode };
+  function updateNode(node: TaskNode) {
+    setNodes((prev) => prev.map((n) => (n._id === node._id ? node : n)));
+  }
+
+  return { nodes, isLoading, error, addNode, updateNode };
 }

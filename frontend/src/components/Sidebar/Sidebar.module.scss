@@ -99,17 +99,9 @@
 .rowAction {
   @include icon-btn(rem(2px), rem(4px));
   @include focus-ring;
-  opacity: 0;
+  visibility: hidden;
 
-  .item[data-hovered] &,
-  .item[data-selected] &,
-  .item:focus-within &,
-  &[data-focus-visible] {
-    opacity: 1;
-  }
-
-  &[data-hovered] {
-    background-color: var(--color-hover);
-    color: var(--color-text);
+  .item[data-selected] & {
+    visibility: visible;
   }
 }

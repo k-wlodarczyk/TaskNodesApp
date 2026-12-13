@@ -85,6 +85,19 @@ export async function createNode(input: CreateNodeInput): Promise<TaskNode> {
   return data.node;
 }
 
+export async function renameNode(
+  nodeId: string,
+  name: string,
+): Promise<TaskNode> {
+  const data = await request<{ node: TaskNode }>(`/nodes/${nodeId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+
+  return data.node;
+}
+
 export async function getTasks(nodeId: string): Promise<Task[]> {
   const params = new URLSearchParams({ nodeId });
   const data = await request<{ tasks: Task[] }>(`/tasks?${params}`);

@@ -9,9 +9,10 @@ import {
 } from "react-aria-components";
 import { MAX_NODE_LEVELS } from "../../config/nodes";
 import styles from "./Sidebar.module.scss";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, Settings } from "lucide-react";
 import { useMemo, useState } from "react";
 import NodeDialog from "../NodeDialog/NodeDialog";
+import type { NodeFormTarget } from "../NodeForm/NodeForm";
 import type { TaskNode } from "../../types/node";
 import { buildNodeTree, type NodeTreeItem } from "../../utils/buildNodeTree";
 
@@ -22,6 +23,7 @@ type SidebarProps = {
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string) => void;
   onNodeCreated: (node: TaskNode) => void;
+  onNodeUpdated: (node: TaskNode) => void;
 };
 
 export default function Sidebar({
@@ -31,22 +33,21 @@ export default function Sidebar({
   selectedNodeId,
   onSelectNode,
   onNodeCreated,
+  onNodeUpdated,
 }: SidebarProps) {
   const tree = useMemo(() => buildNodeTree(nodes), [nodes]);
 
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(new Set());
-  const [createParent, setCreateParent] = useState<TaskNode | null>(null);
+  const [dialogTarget, setDialogTarget] = useState<NodeFormTarget | null>(null);
 
-  function openCreateDialog(parent: TaskNode | null) {
-    setCreateParent(parent);
-    setIsCreateOpen(true);
-  }
-
-  function handleNodeCreated(node: TaskNode) {
-    setIsCreateOpen(false);
-    setExpandedKeys((prev) => new Set([...prev, ...node.ancestors]));
-    onNodeCreated(node);
+  function handleNodeSaved(node: TaskNode) {
+    if (dialogTarget?.mode === "create") {
+      setExpandedKeys((prev) => new Set([...prev, ...node.ancestors]));
+      onNodeCreated(node);
+    } else {
+      onNodeUpdated(node);
+    }
+    setDialogTarget(null);
   }
 
   function renderNode(node: NodeTreeItem) {
@@ -63,11 +64,21 @@ export default function Sidebar({
                 <span className={styles.chevronSpacer} />
               )}
               <span className={styles.label}>{node.name}</span>
+
+              <Button
+                className={styles.rowAction}
+                aria-label={`Edit ${node.name}`}
+                onPress={() => setDialogTarget({ mode: "edit", node })}
+              >
+                <Settings size={14} aria-hidden />
+              </Button>
               {node.depth < MAX_NODE_LEVELS - 1 && (
                 <Button
                   className={styles.rowAction}
                   aria-label={`Add node inside ${node.name}`}
-                  onPress={() => openCreateDialog(node)}
+                  onPress={() =>
+                    setDialogTarget({ mode: "create", parent: node })
+                  }
                 >
                   <Plus size={14} aria-hidden />
                 </Button>
@@ -95,7 +106,7 @@ export default function Sidebar({
         <h2 className={styles.title}>Nodes</h2>
         <Button
           className={styles.addRootNodeBtn}
-          onPress={() => openCreateDialog(null)}
+          onPress={() => setDialogTarget({ mode: "create", parent: null })}
         >
           <Plus size={16} aria-hidden />
           Root node
@@ -122,10 +133,9 @@ export default function Sidebar({
       )}
 
       <NodeDialog
-        parent={createParent}
-        isOpen={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-        onCreated={handleNodeCreated}
+        target={dialogTarget}
+        onClose={() => setDialogTarget(null)}
+        onSaved={handleNodeSaved}
       />
     </aside>
   );
