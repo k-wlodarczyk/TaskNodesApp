@@ -22,21 +22,29 @@ export default function TaskCard({ task, nodePath, href }: TaskCardProps) {
   const pathLabel = nodePath.join(" → ");
 
   return (
-    <article className={styles.card}>
+    <article
+      className={styles.card}
+      aria-labelledby={`task-title-${task._id}`}
+      aria-describedby={
+        task.description ? `task-description-${task._id}` : undefined
+      }
+    >
       {nodePath.length > 0 && (
         <p className={styles.path} title={pathLabel}>
           {pathLabel}
         </p>
       )}
 
-      <h4 className={styles.title}>
+      <h4 id={`task-title-${task._id}`} className={styles.title}>
         <Link href={href} className={styles.titleLink}>
           {task.title}
         </Link>
       </h4>
 
       {task.description && (
-        <p className={styles.description}>{task.description}</p>
+        <p id={`task-description-${task._id}`} className={styles.description}>
+          {task.description}
+        </p>
       )}
 
       {task.deadline && (

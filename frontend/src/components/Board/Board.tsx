@@ -135,15 +135,19 @@ export default function Board({ nodes }: BoardProps) {
       )}
 
       {current?.status === "success" && (
-        <div className={styles.columns}>
+        <div className={styles.columns} data-testid="board-columns">
           {TASK_STATUSES.map((status) => {
             const columnTasks = current.tasks.filter(
               (task) => task.status === status,
             );
 
             return (
-              <section key={status} className={styles.column}>
-                <h3 className={styles.columnTitle}>
+              <section
+                key={status}
+                className={styles.column}
+                aria-labelledby={`column-${status}`}
+              >
+                <h3 id={`column-${status}`} className={styles.columnTitle}>
                   {TASK_STATUS_LABELS[status]}
                   <span> ({columnTasks.length})</span>
                 </h3>
