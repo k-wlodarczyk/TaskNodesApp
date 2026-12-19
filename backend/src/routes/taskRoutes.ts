@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createTaskHandler,
+  deleteTaskHandler,
   getTasksHandler,
   updateTaskHandler,
 } from "../controllers/taskController";
@@ -8,6 +9,6 @@ import {
 const router = Router();
 
 router.route("/").get(getTasksHandler).post(createTaskHandler);
-router.route("/:id").patch(updateTaskHandler);
+router.route("/:id").patch(updateTaskHandler).delete(deleteTaskHandler);
 
 export default router;

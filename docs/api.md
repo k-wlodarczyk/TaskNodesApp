@@ -211,3 +211,30 @@ Response `409` (another task in this node already has this title):
   "message": "Task: 'Pay bills' already exists in this node."
 }
 ```
+
+## Tasks – deleting a task
+
+**Endpoint:** `DELETE /tasks/:id`
+
+Permanently removes the task (hard delete). To keep the task but stop working on it,
+set its status to `cancelled` instead.
+
+### Errors
+
+| Case                                    | Response |
+| --------------------------------------- | -------- |
+| Missing user                            | 401      |
+| Invalid task id format                  | 400      |
+| Task not found or owned by another user | 404      |
+| Success                                 | 204      |
+
+### Example - success
+
+```http
+DELETE /tasks/6af98f188668d020ed807717
+x-user-id: 64b000000000000000000001
+```
+
+```http
+HTTP/1.1 204 No Content
+```

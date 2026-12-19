@@ -4,6 +4,7 @@ import {
   createTask,
   getTasksOfNode,
   updateTask,
+  deleteTask,
 } from "../services/taskService";
 import { isTaskStatus, TASK_STATUSES } from "../domain/taskStatus";
 
@@ -134,4 +135,19 @@ export async function updateTaskHandler(
     status: "success",
     data: { task },
   });
+}
+
+export async function deleteTaskHandler(
+  req: Request<{ id: string }>,
+  res: Response,
+) {
+  const userId = req.header("x-user-id");
+
+  if (!userId) {
+    throw new AppError("Missing x-user-id header", 401);
+  }
+
+  await deleteTask({ taskId: req.params.id, userId });
+
+  res.status(204).end();
 }

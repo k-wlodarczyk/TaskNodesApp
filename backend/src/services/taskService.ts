@@ -30,6 +30,11 @@ interface UpdateTaskInput {
   nodeId?: string;
 }
 
+interface DeleteTaskInput {
+  taskId: string;
+  userId: string;
+}
+
 function resolveAssignee(
   assigneeId: string | null | undefined,
   userId: string,
@@ -50,6 +55,20 @@ async function getNextOrder(nodeId: Types.ObjectId) {
     .select("order");
 
   return lastTask ? lastTask.order + 1 : 0;
+}
+
+async function findOwnedTask(taskId: string, userId: string) {
+  const task = await Task.findById(taskId);
+
+  const isOwner =
+    task !== null &&
+    (await Node.exists({ _id: task.nodeId, ownerId: userId })) !== null;
+
+  if (!task || !isOwner) {
+    throw new AppError("Task not found", 404);
+  }
+
+  return task;
 }
 
 export async function createTask({
@@ -108,15 +127,7 @@ export async function updateTask({
   deadline,
   nodeId,
 }: UpdateTaskInput) {
-  const task = await Task.findById(taskId);
-
-  const isOwner =
-    task !== null &&
-    (await Node.exists({ _id: task.nodeId, ownerId: userId })) !== null;
-
-  if (!task || !isOwner) {
-    throw new AppError("Task not found", 404);
-  }
+  const task = await findOwnedTask(taskId, userId);
 
   if (nodeId !== undefined && nodeId !== task.nodeId.toString()) {
     const node = await Node.findOne({ _id: nodeId, ownerId: userId });
@@ -140,4 +151,9 @@ export async function updateTask({
     task.save(),
     `Task: '${task.title}' already exists in this node.`,
   );
+}
+
+export async function deleteTask({ taskId, userId }: DeleteTaskInput) {
+  const task = await findOwnedTask(taskId, userId);
+  await task.deleteOne();
 }
