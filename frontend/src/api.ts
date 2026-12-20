@@ -63,6 +63,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(message, res.status);
   }
 
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
   if (!isApiSuccess<T>(body)) {
     throw new ApiError("Invalid response from server", res.status);
   }
@@ -125,4 +129,8 @@ export async function updateTask(
   });
 
   return data.task;
+}
+
+export async function deleteTask(taskId: string): Promise<void> {
+  await request<void>(`/tasks/${taskId}`, { method: "DELETE" });
 }

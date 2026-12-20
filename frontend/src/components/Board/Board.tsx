@@ -29,6 +29,7 @@ export type BoardOutletContext = {
   nodesById: Map<string, TaskNode>;
   nodeOptions: TaskNode[];
   onTaskUpdated: (task: Task) => void;
+  onTaskDeleted: (taskId: string) => void;
 };
 
 export default function Board({ nodes }: BoardProps) {
@@ -105,6 +106,14 @@ export default function Board({ nodes }: BoardProps) {
     });
   }
 
+  function handleTaskDeleted(taskId: string) {
+    setResult((prev) =>
+      prev?.status === "success"
+        ? { ...prev, tasks: prev.tasks.filter((t) => t._id !== taskId) }
+        : prev,
+    );
+  }
+
   return (
     <main className={styles.board}>
       <div className={styles.toolbar}>
@@ -178,6 +187,7 @@ export default function Board({ nodes }: BoardProps) {
             nodesById,
             nodeOptions,
             onTaskUpdated: handleTaskUpdated,
+            onTaskDeleted: handleTaskDeleted,
           } satisfies BoardOutletContext
         }
       />

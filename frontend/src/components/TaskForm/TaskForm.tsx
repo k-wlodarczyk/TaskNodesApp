@@ -28,6 +28,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Trash,
 } from "lucide-react";
 import {
   getLocalTimeZone,
@@ -58,6 +59,7 @@ type TaskFormProps = {
   onCreated?: (task: Task) => void;
   onUpdated?: (task: Task) => void;
   onEdit?: () => void;
+  onDelete?: () => void;
   onCancel: () => void;
 };
 
@@ -84,6 +86,7 @@ export default function TaskForm({
   onCreated,
   onUpdated,
   onEdit,
+  onDelete,
   onCancel,
 }: TaskFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -315,32 +318,42 @@ export default function TaskForm({
       )}
 
       <div className={formStyles.actions}>
-        <Button
-          className={formStyles.secondaryBtn}
-          onPress={onCancel}
-          isDisabled={isSubmitting}
-        >
-          {mode === "edit" ? "Discard changes" : "Cancel"}
-        </Button>
-        {isReadOnly ? (
-          <Button className={formStyles.primaryBtn} onPress={onEdit}>
-            Edit task
-          </Button>
-        ) : (
-          <Button
-            type="submit"
-            className={formStyles.primaryBtn}
-            isPending={isSubmitting}
-          >
-            {mode === "edit"
-              ? isSubmitting
-                ? "Saving..."
-                : "Save changes"
-              : isSubmitting
-                ? "Creating..."
-                : "Create task"}
-          </Button>
+        {isReadOnly && (
+          <div className={styles.deleteBtnSection}>
+            <Button className={formStyles.deleteBtn} onPress={onDelete}>
+              <Trash size={16} aria-hidden />
+              Delete task
+            </Button>
+          </div>
         )}
+        <div className={styles.actionBtnsSection}>
+          <Button
+            className={formStyles.secondaryBtn}
+            onPress={onCancel}
+            isDisabled={isSubmitting}
+          >
+            {mode === "edit" ? "Discard changes" : "Cancel"}
+          </Button>
+          {isReadOnly ? (
+            <Button className={formStyles.primaryBtn} onPress={onEdit}>
+              Edit task
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              className={formStyles.primaryBtn}
+              isPending={isSubmitting}
+            >
+              {mode === "edit"
+                ? isSubmitting
+                  ? "Saving..."
+                  : "Save changes"
+                : isSubmitting
+                  ? "Creating..."
+                  : "Create task"}
+            </Button>
+          )}
+        </div>
       </div>
 
       {formError && (

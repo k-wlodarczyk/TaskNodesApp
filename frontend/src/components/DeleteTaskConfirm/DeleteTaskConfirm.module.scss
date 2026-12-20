@@ -1,0 +1,35 @@
+@use "../../styles/functions" as *;
+@use "../../styles/mixins" as *;
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12px);
+}
+
+.intro {
+  margin: 0;
+  font-size: rem(15px);
+}
+
+.taskTitle {
+  @include read-only-field;
+  margin: 0;
+  padding: rem(8px) rem(12px);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: rem(14px);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-size: rem(14px);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.backBtn {
+  margin-right: auto;
+}

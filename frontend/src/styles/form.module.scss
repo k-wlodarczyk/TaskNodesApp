@@ -89,6 +89,18 @@
   @include btn-secondary;
 }
 
+.deleteBtn {
+  @include focus-ring;
+  @include btn;
+  @include btn-danger-subtle;
+}
+
+.dangerBtn {
+  @include focus-ring;
+  @include btn;
+  @include btn-delete;
+}
+
 .formError {
   font-size: rem(13px);
   color: var(--color-danger);

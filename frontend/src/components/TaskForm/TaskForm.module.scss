@@ -194,3 +194,14 @@
     outline-offset: 2px;
   }
 }
+
+.actionBtnsSection {
+  display: flex;
+  gap: rem(8px);
+}
+
+.deleteBtnSection {
+  margin-right: rem(6px);
+  padding-right: rem(4px);
+  border-right: 1px solid var(--color-border);
+}

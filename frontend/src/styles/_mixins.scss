@@ -56,6 +56,24 @@
   }
 }
 
+@mixin btn-delete {
+  background-color: var(--color-danger);
+  color: #fff;
+
+  &[data-hovered] {
+    background-color: var(--color-danger-hover);
+  }
+}
+
+@mixin btn-danger-subtle {
+  background-color: transparent;
+  color: var(--color-danger);
+
+  &[data-hovered] {
+    background-color: var(--color-danger-subtle);
+  }
+}
+
 @mixin icon-btn($padding: rem(4px), $radius: rem(6px)) {
   @include btn-reset;
   display: inline-flex;
