@@ -1,7 +1,16 @@
-import { ListTree } from "lucide-react";
+import { ListTree, LogOut } from "lucide-react";
+import { Button } from "react-aria-components";
+import { useSession } from "../../hooks/useSession";
+import { supabase } from "../../supabase";
 import styles from "./Header.module.scss";
 
 export default function Header() {
+  const auth = useSession();
+  const fullName: string | null =
+    auth.status === "signedIn"
+      ? (auth.session.user.user_metadata.full_name ?? null)
+      : null;
+
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
@@ -9,6 +18,17 @@ export default function Header() {
           <ListTree size={18} strokeWidth={2.25} />
         </span>
         <span className={styles.logoText}>TaskNodes</span>
+      </div>
+
+      <div className={styles.user}>
+        {fullName && <span className={styles.fullName}>{fullName}</span>}
+        <Button
+          className={styles.signOutBtn}
+          onPress={() => supabase.auth.signOut()}
+        >
+          <LogOut size={16} aria-hidden />
+          Sign out
+        </Button>
       </div>
     </header>
   );
