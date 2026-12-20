@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { resetDatabase } from "../support/db";
 import { createNode, createTask } from "../support/api";
 import { BoardPage } from "./pages/BoardPage";

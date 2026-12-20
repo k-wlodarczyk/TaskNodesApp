@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { resetDatabase } from "../support/db";
 import { createNode } from "../support/api";
 import { SidebarPage } from "./pages/SidebarPage";

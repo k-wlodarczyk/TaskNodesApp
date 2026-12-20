@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
-import { API_PORT, API_URL, MONGO_URI, WEB_PORT, WEB_URL } from "./env";
+import { API_PORT, API_URL, MONGO_URI, SUPABASE_URL, WEB_PORT, WEB_URL } from "./env";
+import { getPublicJwks } from "./support/auth";
 
 export default defineConfig({
   testDir: "./tests",
@@ -26,6 +27,8 @@ export default defineConfig({
         PORT: String(API_PORT),
         MONGO_URI,
         CLIENT_ORIGIN: WEB_URL,
+        SUPABASE_URL,
+        AUTH_PUBLIC_JWKS: JSON.stringify(getPublicJwks()),
       },
     },
     {
@@ -35,6 +38,8 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         VITE_API_URL: API_URL,
+        VITE_SUPABASE_URL: SUPABASE_URL,
+        VITE_SUPABASE_PUBLISHABLE_KEY: "e2e-publishable-key",
       },
     },
   ],
