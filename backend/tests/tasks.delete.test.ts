@@ -1,15 +1,16 @@
 import request from "supertest";
 import app from "../src/app";
 import { beforeEach, describe, expect, it } from "vitest";
+import { authHeader } from "./auth";
 
-const USER_ID = "64b000000000000000000001";
-const OTHER_USER_ID = "64b000000000000000000002";
+const USER_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_USER_ID = "22222222-2222-4222-8222-222222222222";
 const MISSING_ID = "64b0000000000000000000ff";
 
 async function createNode(name: string, userId = USER_ID) {
   const res = await request(app)
     .post("/nodes")
-    .set("x-user-id", userId)
+    .set(await authHeader(userId))
     .send({ name });
 
   return res.body.data.node._id as string;
@@ -18,20 +19,20 @@ async function createNode(name: string, userId = USER_ID) {
 async function createTask(nodeId: string, title: string) {
   const res = await request(app)
     .post("/tasks")
-    .set("x-user-id", USER_ID)
+    .set(await authHeader(USER_ID))
     .send({ nodeId, title });
 
   return res.body.data.task._id as string;
 }
 
-function deleteTask(taskId: string, userId = USER_ID) {
-  return request(app).delete(`/tasks/${taskId}`).set("x-user-id", userId);
+async function deleteTask(taskId: string, userId = USER_ID) {
+  return request(app).delete(`/tasks/${taskId}`).set(await authHeader(userId));
 }
 
 async function getTaskTitles(nodeId: string) {
   const res = await request(app)
     .get("/tasks")
-    .set("x-user-id", USER_ID)
+    .set(await authHeader(USER_ID))
     .query({ nodeId });
 
   return res.body.data.tasks.map((t: { title: string }) => t.title);
@@ -67,7 +68,7 @@ describe("DELETE /tasks/:id", () => {
 
       const res = await request(app)
         .post("/tasks")
-        .set("x-user-id", USER_ID)
+        .set(await authHeader(USER_ID))
         .send({ nodeId, title: "Buy milk" });
 
       expect(res.status).toBe(201);
@@ -83,7 +84,7 @@ describe("DELETE /tasks/:id", () => {
   });
 
   describe("access", () => {
-    it("returns 401 without x-user-id", async () => {
+    it("returns 401 without a token", async () => {
       const res = await request(app).delete(`/tasks/${taskId}`);
 
       expect(res.status).toBe(401);

@@ -29,13 +29,11 @@ const taskSchema = new mongoose.Schema(
       default: null,
     },
     createdBy: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
       required: [true, "Each task must have a creator"],
     },
     assigneeId: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
       default: null,
       index: true,
     },

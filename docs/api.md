@@ -1,3 +1,19 @@
+# Authentication
+
+Every endpoint except `GET /health` requires a Supabase access token:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+The token is verified with the Supabase project's public keys (JWKS), including
+its issuer, audience (`authenticated`) and expiry. The user id is taken from the
+token's `sub` claim.
+
+| Case                                         | Response |
+| -------------------------------------------- | -------- |
+| Missing, malformed, expired or invalid token | 401      |
+
 # Tasks
 
 ## Tasks – creating new task
@@ -28,7 +44,7 @@
 
 | Case                                    | Response           |
 | --------------------------------------- | ------------------ |
-| Missing user                            | 401                |
+| Missing or invalid token                | 401                |
 | Missing or empty title                  | 400                |
 | Title longer than 200 characters        | 400                |
 | Invalid status                          | 400                |
@@ -63,7 +79,7 @@ No tasks → `"tasks": []`.
 
 | Case                                    | Response |
 | --------------------------------------- | -------- |
-| Missing user                            | 401      |
+| Missing or invalid token                | 401      |
 | Missing node id / invalid format        | 400      |
 | Node not found or owned by another user | 404      |
 
@@ -73,7 +89,7 @@ Request:
 
 ```http
 GET /tasks?nodeId=6af98edd8668d020ed807716
-x-user-id: 64b000000000000000000002
+Authorization: Bearer <access_token>
 ```
 
 Response `200`:
@@ -108,7 +124,7 @@ Request:
 
 ```http
 GET /tasks
-x-user-id: 64b000000000000000000001
+Authorization: Bearer <access_token>
 ```
 
 Response `400`:
@@ -141,7 +157,7 @@ Sending the current values is allowed and returns the unchanged task.
 
 | Case                                           | Response           |
 | ---------------------------------------------- | ------------------ |
-| Missing user                                   | 401                |
+| Missing or invalid token                       | 401                |
 | No known fields in the body                    | 400                |
 | Invalid type, empty title, status, deadline    | 400                |
 | Invalid task or node id format                 | 400                |
@@ -156,7 +172,7 @@ Request (change status and remove the deadline, title stays unchanged):
 
 ```http
 PATCH /tasks/6af98f188668d020ed807717
-x-user-id: 64b000000000000000000002
+Authorization: Bearer <access_token>
 Content-Type: application/json
 
 {
@@ -195,7 +211,7 @@ Request:
 
 ```http
 PATCH /tasks/6af98f188668d020ed807717
-x-user-id: 64b000000000000000000002
+Authorization: Bearer <access_token>
 Content-Type: application/json
 
 {
@@ -223,7 +239,7 @@ set its status to `cancelled` instead.
 
 | Case                                    | Response |
 | --------------------------------------- | -------- |
-| Missing user                            | 401      |
+| Missing or invalid token                | 401      |
 | Invalid task id format                  | 400      |
 | Task not found or owned by another user | 404      |
 | Success                                 | 204      |
@@ -232,7 +248,7 @@ set its status to `cancelled` instead.
 
 ```http
 DELETE /tasks/6af98f188668d020ed807717
-x-user-id: 64b000000000000000000001
+Authorization: Bearer <access_token>
 ```
 
 ```http

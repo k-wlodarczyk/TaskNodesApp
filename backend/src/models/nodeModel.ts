@@ -9,8 +9,7 @@ const nodeSchema = new mongoose.Schema(
       maxlength: 100,
     },
     ownerId: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
       required: true,
     },
     parentId: {

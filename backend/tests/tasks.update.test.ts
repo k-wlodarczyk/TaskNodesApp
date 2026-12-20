@@ -1,15 +1,16 @@
 import request from "supertest";
 import app from "../src/app";
 import { beforeEach, describe, expect, it } from "vitest";
+import { authHeader } from "./auth";
 
-const USER_ID = "64b000000000000000000001";
-const OTHER_USER_ID = "64b000000000000000000002";
+const USER_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_USER_ID = "22222222-2222-4222-8222-222222222222";
 const MISSING_ID = "64b0000000000000000000ff";
 
 async function createNode(name: string, userId = USER_ID) {
   const res = await request(app)
     .post("/nodes")
-    .set("x-user-id", userId)
+    .set(await authHeader(userId))
     .send({ name });
 
   return res.body.data.node._id as string;
@@ -18,16 +19,16 @@ async function createNode(name: string, userId = USER_ID) {
 async function createTask(nodeId: string, body: Record<string, unknown>) {
   const res = await request(app)
     .post("/tasks")
-    .set("x-user-id", USER_ID)
+    .set(await authHeader(USER_ID))
     .send({ nodeId, ...body });
 
   return res.body.data.task;
 }
 
-function patchTask(taskId: string, body: unknown, userId = USER_ID) {
+async function patchTask(taskId: string, body: unknown, userId = USER_ID) {
   return request(app)
     .patch(`/tasks/${taskId}`)
-    .set("x-user-id", userId)
+    .set(await authHeader(userId))
     .send(body as object);
 }
 
@@ -63,7 +64,7 @@ describe("PATCH /tasks/:id", () => {
       const res = await request(app)
         .get("/tasks")
         .query({ nodeId })
-        .set("x-user-id", USER_ID);
+        .set(await authHeader(USER_ID));
 
       expect(res.body.data.tasks[0].title).toBe("Buy bread");
     });
@@ -174,7 +175,7 @@ describe("PATCH /tasks/:id", () => {
   });
 
   describe("access", () => {
-    it("returns 401 without x-user-id", async () => {
+    it("returns 401 without a token", async () => {
       const res = await request(app)
         .patch(`/tasks/${task._id}`)
         .send({ title: "Buy bread" });

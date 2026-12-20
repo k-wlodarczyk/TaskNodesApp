@@ -7,6 +7,7 @@ import {
   deleteTask,
 } from "../services/taskService";
 import { isTaskStatus, TASK_STATUSES } from "../domain/taskStatus";
+import { getUserId } from "../utils/getUserId";
 
 const ISO_DATETIME_WITH_TZ =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -25,11 +26,7 @@ function assertValidDeadline(deadline: unknown) {
 }
 
 export async function createTaskHandler(req: Request, res: Response) {
-  const userId = req.header("x-user-id");
-
-  if (!userId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const userId = getUserId(req);
 
   const { title, nodeId, deadline, assigneeId, description, status } =
     req.body ?? {};
@@ -61,11 +58,7 @@ export async function createTaskHandler(req: Request, res: Response) {
 }
 
 export async function getTasksHandler(req: Request, res: Response) {
-  const userId = req.header("x-user-id");
-
-  if (!userId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const userId = getUserId(req);
 
   const { nodeId } = req.query;
   if (typeof nodeId !== "string" || !nodeId) {
@@ -84,11 +77,7 @@ export async function updateTaskHandler(
   req: Request<{ id: string }>,
   res: Response,
 ) {
-  const userId = req.header("x-user-id");
-
-  if (!userId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const userId = getUserId(req);
 
   const { title, description, status, deadline, nodeId } = req.body ?? {};
 
@@ -141,11 +130,7 @@ export async function deleteTaskHandler(
   req: Request<{ id: string }>,
   res: Response,
 ) {
-  const userId = req.header("x-user-id");
-
-  if (!userId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const userId = getUserId(req);
 
   await deleteTask({ taskId: req.params.id, userId });
 

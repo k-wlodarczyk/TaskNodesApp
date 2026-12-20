@@ -6,13 +6,10 @@ import {
   reorderNodes,
 } from "../services/nodeService";
 import { AppError } from "../utils/AppError";
+import { getUserId } from "../utils/getUserId";
 
 export async function createNodeHandler(req: Request, res: Response) {
-  const ownerId = req.header("x-user-id");
-
-  if (!ownerId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const ownerId = getUserId(req);
 
   const { name, parentId } = req.body ?? {};
   if (typeof name !== "string" || !name.trim()) {
@@ -27,10 +24,7 @@ export async function createNodeHandler(req: Request, res: Response) {
 }
 
 export async function getNodesHandler(req: Request, res: Response) {
-  const ownerId = req.header("x-user-id");
-  if (!ownerId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const ownerId = getUserId(req);
 
   const nodes = await getNodesByOwner(ownerId);
   res.status(200).json({
@@ -43,10 +37,7 @@ export async function renameNodeHandler(
   req: Request<{ id: string }>,
   res: Response,
 ) {
-  const ownerId = req.header("x-user-id");
-  if (!ownerId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const ownerId = getUserId(req);
 
   const { name } = req.body ?? {};
   if (typeof name !== "string" || !name.trim()) {
@@ -61,10 +52,7 @@ export async function renameNodeHandler(
 }
 
 export async function reorderNodesHandler(req: Request, res: Response) {
-  const ownerId = req.header("x-user-id");
-  if (!ownerId) {
-    throw new AppError("Missing x-user-id header", 401);
-  }
+  const ownerId = getUserId(req);
 
   const { parentId = null, reorderedIds } = req.body ?? {};
 
