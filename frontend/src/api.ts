@@ -1,13 +1,12 @@
 import type { CreateNodeInput, TaskNode } from "./types/node";
 import type { CreateTaskInput, Task, UpdateTaskInput } from "./types/task";
+import { supabase } from "./supabase";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 if (!API_URL) {
   throw new Error("VITE_API_URL is not defined. Check frontend/.env");
 }
-
-const USER_ID = "64b000000000000000000001";
 
 type ApiSuccess<T> = {
   status: "success";
@@ -49,12 +48,22 @@ function isApiSuccess<T>(body: unknown): body is ApiSuccess<T> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
   const headers = new Headers(init.headers);
-  headers.set("x-user-id", USER_ID);
+  if (session) {
+    headers.set("Authorization", `Bearer ${session.access_token}`);
+  }
 
   const res = await fetch(`${API_URL}${path}`, { ...init, headers });
 
   const body: unknown = await res.json().catch(() => null);
+
+  if (res.status === 401) {
+    await supabase.auth.signOut({ scope: "local" });
+  }
 
   if (!res.ok) {
     const message = isApiFailure(body)

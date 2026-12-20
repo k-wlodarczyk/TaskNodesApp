@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { getTestJwks, TEST_SUPABASE_URL } from "./auth";
 
 let mongo: MongoMemoryServer;
 
 beforeAll(async () => {
+  process.env.SUPABASE_URL = TEST_SUPABASE_URL;
+  process.env.AUTH_PUBLIC_JWKS = JSON.stringify(await getTestJwks());
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
 

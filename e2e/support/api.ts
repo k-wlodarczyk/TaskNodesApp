@@ -1,5 +1,6 @@
 import type { APIRequestContext } from "@playwright/test";
-import { API_URL, USER_ID } from "../env";
+import { API_URL } from "../env";
+import { signToken } from "./auth";
 
 type CreatedNode = { _id: string; name: string };
 type CreatedTask = { _id: string; title: string; nodeId: string };
@@ -10,7 +11,7 @@ async function post<T>(
   data: object,
 ): Promise<T> {
   const res = await request.post(`${API_URL}${path}`, {
-    headers: { "x-user-id": USER_ID },
+    headers: { Authorization: `Bearer ${await signToken()}` },
     data,
   });
 

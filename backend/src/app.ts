@@ -4,6 +4,7 @@ import cors from "cors";
 import nodeRoutes from "./routes/nodeRoutes";
 import taskRoutes from "./routes/taskRoutes";
 import { AppError } from "./utils/AppError";
+import { requireAuth } from "./middlewares/requireAuth";
 import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
@@ -16,8 +17,8 @@ app.use(
 
 app.use(express.json());
 
-app.use("/nodes", nodeRoutes);
-app.use("/tasks", taskRoutes);
+app.use("/nodes", requireAuth, nodeRoutes);
+app.use("/tasks", requireAuth, taskRoutes);
 
 app.get("/health", (_req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
