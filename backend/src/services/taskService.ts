@@ -4,6 +4,7 @@ import { Task } from "../models/taskModel";
 import { AppError } from "../utils/AppError";
 import { withDuplicateMessage } from "../utils/mongoErrors";
 import { TaskStatus } from "../domain/taskStatus";
+import { requireWorkspaceRole } from "./workspaceService";
 
 interface CreateTaskInput {
   userId: string;
@@ -57,16 +58,34 @@ async function getNextOrder(nodeId: Types.ObjectId) {
   return lastTask ? lastTask.order + 1 : 0;
 }
 
-async function findOwnedTask(taskId: string, userId: string) {
+async function findAccessibleNode(nodeId: string, userId: string) {
+  const node = await Node.findById(nodeId);
+
+  if (!node) {
+    throw new AppError("Node not found", 404);
+  }
+
+  await requireWorkspaceRole({
+    workspaceId: node.workspaceId,
+    userId,
+    notFoundMessage: "Node not found",
+  });
+
+  return node;
+}
+
+async function findAccessibleTask(taskId: string, userId: string) {
   const task = await Task.findById(taskId);
 
-  const isOwner =
-    task !== null &&
-    (await Node.exists({ _id: task.nodeId, ownerId: userId })) !== null;
-
-  if (!task || !isOwner) {
+  if (!task) {
     throw new AppError("Task not found", 404);
   }
+
+  await requireWorkspaceRole({
+    workspaceId: task.workspaceId,
+    userId,
+    notFoundMessage: "Task not found",
+  });
 
   return task;
 }
@@ -80,7 +99,7 @@ export async function createTask({
   deadline,
   assigneeId,
 }: CreateTaskInput) {
-  const node = await Node.findOne({ _id: nodeId, ownerId: userId });
+  const node = await findAccessibleNode(nodeId, userId);
 
   if (!node) {
     throw new AppError("Node not found", 404);
@@ -92,6 +111,7 @@ export async function createTask({
       ...(status !== undefined && { status }),
       ...(description !== undefined && { description }),
       ...(deadline !== undefined && { deadline }),
+      workspaceId: node.workspaceId,
       nodeId: node._id,
       createdBy: userId,
       assigneeId: resolveAssignee(assigneeId, userId),
@@ -102,15 +122,11 @@ export async function createTask({
 }
 
 export async function getTasksOfNode({ userId, nodeId }: GetTasksOfNodeInput) {
-  const node = await Node.findOne({ _id: nodeId, ownerId: userId });
-
-  if (!node) {
-    throw new AppError("Node not found", 404);
-  }
+  const node = await findAccessibleNode(nodeId, userId);
 
   const descendants = await Node.find({
     ancestors: node._id,
-    ownerId: userId,
+    workspaceId: node.workspaceId,
   }).select("_id");
 
   const nodeIds = [node._id, ...descendants.map((d) => d._id)];
@@ -127,10 +143,13 @@ export async function updateTask({
   deadline,
   nodeId,
 }: UpdateTaskInput) {
-  const task = await findOwnedTask(taskId, userId);
+  const task = await findAccessibleTask(taskId, userId);
 
   if (nodeId !== undefined && nodeId !== task.nodeId.toString()) {
-    const node = await Node.findOne({ _id: nodeId, ownerId: userId });
+    const node = await Node.findOne({
+      _id: nodeId,
+      workspaceId: task.workspaceId,
+    });
 
     if (!node) {
       throw new AppError("Node not found", 404);
@@ -154,6 +173,6 @@ export async function updateTask({
 }
 
 export async function deleteTask({ taskId, userId }: DeleteTaskInput) {
-  const task = await findOwnedTask(taskId, userId);
+  const task = await findAccessibleTask(taskId, userId);
   await task.deleteOne();
 }

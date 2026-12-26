@@ -37,6 +37,11 @@ const taskSchema = new mongoose.Schema(
       default: null,
       index: true,
     },
+    workspaceId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: [true, "Each task must belong to a workspace"],
+    },
     nodeId: {
       type: Schema.Types.ObjectId,
       ref: "Node",

@@ -2,14 +2,16 @@ import request from "supertest";
 import app from "../src/app";
 import { beforeEach, describe, expect, it } from "vitest";
 import { authHeader } from "./auth";
+import { createWorkspace, ensureWorkspace } from "./helpers";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_USER_ID = "22222222-2222-4222-8222-222222222222";
 const MISSING_ID = "64b0000000000000000000ff";
 
 async function createNode(name: string, userId = USER_ID) {
+  const workspaceId = await ensureWorkspace(userId);
   const res = await request(app)
-    .post("/nodes")
+    .post(`/workspaces/${workspaceId}/nodes`)
     .set(await authHeader(userId))
     .send({ name });
 
@@ -201,6 +203,25 @@ describe("PATCH /tasks/:id", () => {
       const res = await patchTask(task._id, { nodeId: foreignNodeId });
 
       expect(res.status).toBe(404);
+    });
+
+    it("returns 404 when moving to a node in another workspace and keeps the task", async () => {
+      const homeId = await createWorkspace("Home", USER_ID);
+      const homeNode = await request(app)
+        .post(`/workspaces/${homeId}/nodes`)
+        .set(await authHeader(USER_ID))
+        .send({ name: "Garden" });
+
+      const res = await patchTask(task._id, {
+        nodeId: homeNode.body.data.node._id,
+      });
+      const tasks = await request(app)
+        .get("/tasks")
+        .query({ nodeId })
+        .set(await authHeader(USER_ID));
+
+      expect(res.status).toBe(404);
+      expect(tasks.body.data.tasks[0]._id).toBe(task._id);
     });
   });
 

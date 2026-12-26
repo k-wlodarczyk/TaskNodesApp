@@ -1,4 +1,5 @@
 import { Workspace } from "../models/workspaceModel";
+import type { Types } from "mongoose";
 import {
   isWorkspaceRole,
   WORKSPACE_ROLES,
@@ -56,10 +57,12 @@ export async function requireWorkspaceRole({
   workspaceId,
   userId,
   allowedRoles = WORKSPACE_ROLES,
+  notFoundMessage = "Workspace not found",
 }: {
-  workspaceId: string;
+  workspaceId: string | Types.ObjectId;
   userId: string;
   allowedRoles?: readonly WorkspaceRole[];
+  notFoundMessage?: string;
 }) {
   const workspace = await Workspace.findOne(
     { _id: workspaceId, "members.userId": userId },
@@ -67,7 +70,7 @@ export async function requireWorkspaceRole({
   ).lean();
 
   if (!workspace) {
-    throw new AppError("Workspace not found", 404);
+    throw new AppError(notFoundMessage, 404);
   }
 
   const view = toWorkspaceView(workspace);
