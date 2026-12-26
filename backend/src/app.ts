@@ -1,6 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
+import workspaceRoutes from "./routes/workspaceRoutes";
 import nodeRoutes from "./routes/nodeRoutes";
 import taskRoutes from "./routes/taskRoutes";
 import { AppError } from "./utils/AppError";
@@ -17,6 +18,7 @@ app.use(
 
 app.use(express.json());
 
+app.use("/workspaces", requireAuth, workspaceRoutes);
 app.use("/nodes", requireAuth, nodeRoutes);
 app.use("/tasks", requireAuth, taskRoutes);
 
