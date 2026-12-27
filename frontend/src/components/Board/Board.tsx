@@ -33,7 +33,7 @@ export type BoardOutletContext = {
 };
 
 export default function Board({ nodes }: BoardProps) {
-  const { nodeId } = useParams();
+  const { workspaceSlug, nodeId } = useParams();
   const [result, setResult] = useState<TasksResult | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -170,7 +170,7 @@ export default function Board({ nodes }: BoardProps) {
                           current.nodeId,
                           nodesById,
                         )}
-                        href={`/nodes/${current.nodeId}/tasks/${task._id}`}
+                        href={`/w/${workspaceSlug}/nodes/${current.nodeId}/tasks/${task._id}`}
                       />
                     </li>
                   ))}

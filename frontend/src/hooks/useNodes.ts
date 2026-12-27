@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getNodes } from "../api";
 import type { TaskNode } from "../types/node";
 
-export function useNodes() {
+export function useNodes(workspaceId: string) {
   const [nodes, setNodes] = useState<TaskNode[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -10,7 +10,7 @@ export function useNodes() {
   useEffect(() => {
     let ignore = false;
 
-    getNodes()
+    getNodes(workspaceId)
       .then((data) => {
         if (!ignore) setNodes(data);
       })
@@ -25,7 +25,7 @@ export function useNodes() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [workspaceId]);
 
   function addNode(node: TaskNode) {
     setNodes((prev) => [...prev, node]);

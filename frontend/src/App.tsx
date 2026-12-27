@@ -7,46 +7,79 @@ import {
   useNavigate,
 } from "react-router";
 import { RouterProvider } from "react-aria-components";
+import FirstWorkspacePage from "./components/FirstWorkspacePage/FirstWorkspacePage";
 import Header from "./components/Header/Header";
-import Sidebar from "./components/Sidebar/Sidebar";
-import Board from "./components/Board/Board";
-
-import { useNodes } from "./hooks/useNodes";
+import WorkspaceRoute from "./components/WorkspaceRoute/WorkspaceRoute";
+import WorkspaceSwitcher from "./components/WorkspaceSwitcher/WorkspaceSwitcher";
+import { useWorkspaces } from "./hooks/useWorkspaces";
+import type { Workspace } from "./types/workspace";
+import { pickInitialWorkspace } from "./utils/lastWorkspace";
+import { findWorkspaceBySlug, getWorkspacePath } from "./utils/workspaceSlug";
 import styles from "./App.module.scss";
-import TaskPreview from "./components/TaskPreview/TaskPreview";
 
 function App() {
-  const { nodes, isLoading, error, addNode, updateNode } = useNodes();
+  const { workspaces, isLoading, error, addWorkspace, updateWorkspace } =
+    useWorkspaces();
   const navigate = useNavigate();
+  const urlSlug = useMatch("/w/:workspaceSlug/*")?.params.workspaceSlug;
+  const currentWorkspace = urlSlug
+    ? findWorkspaceBySlug(workspaces, urlSlug)
+    : undefined;
 
-  const nodeMatch = useMatch("/nodes/:nodeId/*");
-  const selectedNodeId = nodeMatch?.params.nodeId ?? null;
+  function handleWorkspaceCreated(workspace: Workspace) {
+    addWorkspace(workspace);
+    navigate(getWorkspacePath(workspace));
+  }
+
+  function renderContent() {
+    if (isLoading) return <p className={styles.message}>Loading...</p>;
+    if (error) {
+      return (
+        <p role="alert" className={styles.message}>
+          {error}
+        </p>
+      );
+    }
+
+    const initialWorkspace = pickInitialWorkspace(workspaces);
+
+    if (!initialWorkspace) {
+      return <FirstWorkspacePage onCreated={handleWorkspaceCreated} />;
+    }
+
+    return (
+      <Routes>
+        <Route
+          path="/w/:workspaceSlug/*"
+          element={
+            <WorkspaceRoute
+              workspace={currentWorkspace}
+              onWorkspaceUpdated={updateWorkspace}
+            />
+          }
+        />
+        <Route
+          path="*"
+          element={<Navigate to={getWorkspacePath(initialWorkspace)} replace />}
+        />
+      </Routes>
+    );
+  }
 
   return (
     <RouterProvider navigate={navigate} useHref={useHref}>
       <div className={styles.shell}>
-        <Header />
-        <div className={styles.workspace}>
-          <Sidebar
-            nodes={nodes}
-            isLoading={isLoading}
-            error={error}
-            selectedNodeId={selectedNodeId}
-            onSelectNode={(nodeId) => navigate(`/nodes/${nodeId}`)}
-            onNodeCreated={(node) => {
-              addNode(node);
-              navigate(`/nodes/${node._id}`);
-            }}
-            onNodeUpdated={updateNode}
-          />
-          <Routes>
-            <Route path="/" element={<Board nodes={nodes} />} />
-            <Route path="/nodes/:nodeId" element={<Board nodes={nodes} />}>
-              <Route path="tasks/:taskId" element={<TaskPreview />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
+        <Header>
+          {workspaces.length > 0 && (
+            <WorkspaceSwitcher
+              workspaces={workspaces}
+              current={currentWorkspace}
+              onSelect={(workspace) => navigate(getWorkspacePath(workspace))}
+              onCreated={handleWorkspaceCreated}
+            />
+          )}
+        </Header>
+        {renderContent()}
       </div>
     </RouterProvider>
   );

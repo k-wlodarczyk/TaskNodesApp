@@ -101,6 +101,12 @@
   @include btn-delete;
 }
 
+.formSuccess {
+  font-size: rem(13px);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .formError {
   font-size: rem(13px);
   color: var(--color-danger);

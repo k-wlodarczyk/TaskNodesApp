@@ -1,11 +1,13 @@
+@use "./styles/functions" as *;
+
 .shell {
   display: flex;
   flex-direction: column;
   height: 100dvh;
 }
 
-.workspace {
-  display: flex;
-  flex: 1;
-  min-height: 0;
+.message {
+  padding: rem(16px);
+  font-size: rem(14px);
+  color: var(--color-text-muted);
 }

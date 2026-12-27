@@ -58,7 +58,9 @@ test.describe("authentication", () => {
 
   test("signs out when the API rejects the token", async ({ page }) => {
     const loginPage = new LoginPage(page);
-    await signIn(page, await signToken({ audience: "anon" }));
+    await signIn(page, {
+      accessToken: await signToken({ audience: "anon" }),
+    });
 
     await page.goto("/");
 
