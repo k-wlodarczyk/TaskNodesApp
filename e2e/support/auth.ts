@@ -6,10 +6,18 @@ import { SUPABASE_URL } from "../env";
 const KEY_ID = "e2e-key";
 const STORAGE_KEY = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
 
-export const TEST_USER = {
+type TestUser = { id: string; email: string; fullName: string };
+
+export const TEST_USER: TestUser = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "e2e@example.test",
   fullName: "E2E Tester",
+};
+
+export const OTHER_USER: TestUser = {
+  id: "22222222-2222-4222-8222-222222222222",
+  email: "other@example.test",
+  fullName: "Other Tester",
 };
 
 function getPrivateJwk(): JWK {
@@ -29,12 +37,15 @@ export function getPublicJwks() {
   return { keys: [{ kty, crv, x, y, alg: "ES256", kid: KEY_ID, use: "sig" }] };
 }
 
-export async function signToken(options: { audience?: string } = {}) {
+export async function signToken(
+  options: { audience?: string; user?: TestUser } = {},
+) {
+  const user = options.user ?? TEST_USER;
   const privateKey = await importJWK(getPrivateJwk(), "ES256");
 
-  return new SignJWT({ role: "authenticated", email: TEST_USER.email })
+  return new SignJWT({ role: "authenticated", email: user.email })
     .setProtectedHeader({ alg: "ES256", kid: KEY_ID })
-    .setSubject(TEST_USER.id)
+    .setSubject(user.id)
     .setIssuer(`${SUPABASE_URL}/auth/v1`)
     .setAudience(options.audience ?? "authenticated")
     .setIssuedAt()
@@ -42,20 +53,24 @@ export async function signToken(options: { audience?: string } = {}) {
     .sign(privateKey);
 }
 
-export async function signIn(page: Page, accessToken?: string) {
+export async function signIn(
+  page: Page,
+  options: { user?: TestUser; accessToken?: string } = {},
+) {
+  const user = options.user ?? TEST_USER;
   const session = {
-    access_token: accessToken ?? (await signToken()),
+    access_token: options.accessToken ?? (await signToken({ user })),
     refresh_token: "e2e-refresh-token",
     token_type: "bearer",
     expires_in: 3600,
     expires_at: Math.floor(Date.now() / 1000) + 3600,
     user: {
-      id: TEST_USER.id,
+      id: user.id,
       aud: "authenticated",
       role: "authenticated",
-      email: TEST_USER.email,
+      email: user.email,
       app_metadata: { provider: "google" },
-      user_metadata: { full_name: TEST_USER.fullName },
+      user_metadata: { full_name: user.fullName },
       created_at: new Date().toISOString(),
     },
   };

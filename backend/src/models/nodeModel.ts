@@ -8,8 +8,9 @@ const nodeSchema = new mongoose.Schema(
       trim: true,
       maxlength: 100,
     },
-    ownerId: {
-      type: String,
+    workspaceId: {
+      type: Schema.Types.ObjectId,
+      ref: "Workspace",
       required: true,
     },
     parentId: {
@@ -42,6 +43,6 @@ const nodeSchema = new mongoose.Schema(
 );
 
 nodeSchema.index({ ancestors: 1 });
-nodeSchema.index({ ownerId: 1, parentId: 1, name: 1 }, { unique: true });
+nodeSchema.index({ workspaceId: 1, parentId: 1, name: 1 }, { unique: true });
 
 export const Node = mongoose.model("Node", nodeSchema);

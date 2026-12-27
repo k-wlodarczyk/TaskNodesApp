@@ -17,20 +17,24 @@ import type { TaskNode } from "../../types/node";
 import { buildNodeTree, type NodeTreeItem } from "../../utils/buildNodeTree";
 
 type SidebarProps = {
+  workspaceId: string;
   nodes: TaskNode[];
   isLoading: boolean;
   error: string | null;
   selectedNodeId: string | null;
+  isDisabled?: boolean;
   onSelectNode: (nodeId: string) => void;
   onNodeCreated: (node: TaskNode) => void;
   onNodeUpdated: (node: TaskNode) => void;
 };
 
 export default function Sidebar({
+  workspaceId,
   nodes,
   isLoading,
   error,
   selectedNodeId,
+  isDisabled = false,
   onSelectNode,
   onNodeCreated,
   onNodeUpdated,
@@ -77,7 +81,7 @@ export default function Sidebar({
                   className={styles.rowAction}
                   aria-label={`Add node inside ${node.name}`}
                   onPress={() =>
-                    setDialogTarget({ mode: "create", parent: node })
+                    setDialogTarget({ mode: "create", workspaceId, parent: node })
                   }
                 >
                   <Plus size={14} aria-hidden />
@@ -101,12 +105,12 @@ export default function Sidebar({
   }
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={styles.sidebar} inert={isDisabled}>
       <div className={styles.header}>
         <h2 className={styles.title}>Nodes</h2>
         <Button
           className={styles.addRootNodeBtn}
-          onPress={() => setDialogTarget({ mode: "create", parent: null })}
+          onPress={() => setDialogTarget({ mode: "create", workspaceId, parent: null })}
         >
           <Plus size={16} aria-hidden />
           Root node

@@ -1,7 +1,7 @@
 export type TaskNode = {
   _id: string;
   name: string;
-  ownerId: string;
+  workspaceId: string;
   parentId: string | null;
   ancestors: string[];
   depth: number;

@@ -1,6 +1,11 @@
 import { expect, test } from "./fixtures";
 import { resetDatabase } from "../support/db";
-import { createNode, createTask } from "../support/api";
+import {
+  createNode,
+  createTask,
+  createWorkspace,
+  workspacePath,
+} from "../support/api";
 import { BoardPage } from "./pages/BoardPage";
 import { TaskDetailsDialogPage } from "./pages/TaskDetailsDialogPage";
 
@@ -14,11 +19,14 @@ test.describe("Task details", () => {
     board = new BoardPage(page);
     taskDialog = new TaskDetailsDialogPage(page);
 
-    const node = await createNode(request, "Work");
+    const workspace = await createWorkspace(request, "Home");
+    const node = await createNode(request, workspace._id, "Work");
     const task = await createTask(request, node._id, "Buy milk");
     nodeId = node._id;
 
-    await page.goto(`/nodes/${node._id}/tasks/${task._id}`);
+    await page.goto(
+      `${workspacePath(workspace)}/nodes/${node._id}/tasks/${task._id}`,
+    );
   });
 
   test("edits a task", async ({ page }) => {

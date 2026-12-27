@@ -9,6 +9,10 @@
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background-color: var(--color-surface);
+
+  &[inert] {
+    opacity: 0.5;
+  }
 }
 
 .header {

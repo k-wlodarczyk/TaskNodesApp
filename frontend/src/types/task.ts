@@ -23,6 +23,7 @@ export type Task = {
   createdBy: string;
   assigneeId: string | null;
   nodeId: string;
+  workspaceId: string;
   order: number;
   createdAt: string;
   updatedAt: string;

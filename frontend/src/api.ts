@@ -1,5 +1,6 @@
 import type { CreateNodeInput, TaskNode } from "./types/node";
 import type { CreateTaskInput, Task, UpdateTaskInput } from "./types/task";
+import type { Workspace } from "./types/workspace";
 import { supabase } from "./supabase";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -83,17 +84,56 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body.data;
 }
 
-export async function getNodes(): Promise<TaskNode[]> {
-  const data = await request<{ nodes: TaskNode[] }>("/nodes");
+export async function getWorkspaces(): Promise<Workspace[]> {
+  const data = await request<{ workspaces: Workspace[] }>("/workspaces");
+  return data.workspaces;
+}
+
+export async function createWorkspace(name: string): Promise<Workspace> {
+  const data = await request<{ workspace: Workspace }>("/workspaces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+
+  return data.workspace;
+}
+
+export async function renameWorkspace(
+  workspaceId: string,
+  name: string,
+): Promise<Workspace> {
+  const data = await request<{ workspace: Workspace }>(
+    `/workspaces/${workspaceId}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    },
+  );
+
+  return data.workspace;
+}
+
+export async function getNodes(workspaceId: string): Promise<TaskNode[]> {
+  const data = await request<{ nodes: TaskNode[] }>(
+    `/workspaces/${workspaceId}/nodes`,
+  );
   return data.nodes;
 }
 
-export async function createNode(input: CreateNodeInput): Promise<TaskNode> {
-  const data = await request<{ node: TaskNode }>("/nodes", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
+export async function createNode(
+  workspaceId: string,
+  input: CreateNodeInput,
+): Promise<TaskNode> {
+  const data = await request<{ node: TaskNode }>(
+    `/workspaces/${workspaceId}/nodes`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  );
 
   return data.node;
 }

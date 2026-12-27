@@ -1,10 +1,15 @@
+import type { ReactNode } from "react";
 import { ListTree, LogOut } from "lucide-react";
 import { Button } from "react-aria-components";
 import { useSession } from "../../hooks/useSession";
 import { supabase } from "../../supabase";
 import styles from "./Header.module.scss";
 
-export default function Header() {
+type HeaderProps = {
+  children?: ReactNode;
+};
+
+export default function Header({ children }: HeaderProps) {
   const auth = useSession();
   const fullName: string | null =
     auth.status === "signedIn"
@@ -13,11 +18,14 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <div className={styles.brand}>
-        <span className={styles.logoMark}>
-          <ListTree size={18} strokeWidth={2.25} />
-        </span>
-        <span className={styles.logoText}>TaskNodes</span>
+      <div className={styles.start}>
+        <div className={styles.brand}>
+          <span className={styles.logoMark}>
+            <ListTree size={18} strokeWidth={2.25} />
+          </span>
+          <span className={styles.logoText}>TaskNodes</span>
+        </div>
+        {children}
       </div>
 
       <div className={styles.user}>

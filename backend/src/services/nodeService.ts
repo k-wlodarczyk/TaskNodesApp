@@ -2,38 +2,49 @@ import { Types } from "mongoose";
 import { Node } from "../models/nodeModel";
 import { AppError } from "../utils/AppError";
 import { withDuplicateMessage } from "../utils/mongoErrors";
+import { requireWorkspaceRole } from "./workspaceService";
 
 const MAX_LEVELS = 3;
 const MAX_DEPTH = MAX_LEVELS - 1;
 
 interface CreateNodeInput {
   name: string;
-  ownerId: string;
+  workspaceId: string;
+  userId: string;
   parentId?: string | null;
+}
+
+interface GetNodesInput {
+  workspaceId: string;
+  userId: string;
 }
 
 interface RenameNodeInput {
   nodeId: string;
-  ownerId: string;
+  userId: string;
   name: string;
 }
 
 interface ReorderNodesInput {
-  ownerId: string;
+  workspaceId: string;
+  userId: string;
   parentId: string | null;
   reorderedIds: string[];
 }
 
-async function getNextOrder(ownerId: string, parentId: Types.ObjectId | null) {
-  const lastSibling = await Node.findOne({ ownerId, parentId })
+async function getNextOrder(
+  workspaceId: string,
+  parentId: Types.ObjectId | null,
+) {
+  const lastSibling = await Node.findOne({ workspaceId, parentId })
     .sort({ order: -1 })
     .select("order");
 
   return lastSibling ? lastSibling.order + 1 : 0;
 }
 
-async function findParent(parentId: string, ownerId: string) {
-  const parent = await Node.findOne({ _id: parentId, ownerId });
+async function findParent(parentId: string, workspaceId: string) {
+  const parent = await Node.findOne({ _id: parentId, workspaceId });
 
   if (!parent) {
     throw new AppError("Parent node not found", 404);
@@ -48,51 +59,66 @@ async function findParent(parentId: string, ownerId: string) {
 
 export async function createNode({
   name,
-  ownerId,
+  workspaceId,
+  userId,
   parentId = null,
 }: CreateNodeInput) {
-  const parent = parentId ? await findParent(parentId, ownerId) : null;
+  await requireWorkspaceRole({ workspaceId, userId });
+
+  const parent = parentId ? await findParent(parentId, workspaceId) : null;
 
   return withDuplicateMessage(
     Node.create({
       name,
-      ownerId,
+      workspaceId,
       parentId: parent?._id ?? null,
       ancestors: parent ? [...parent.ancestors, parent._id] : [],
       depth: parent ? parent.depth + 1 : 0,
-      order: await getNextOrder(ownerId, parent?._id ?? null),
+      order: await getNextOrder(workspaceId, parent?._id ?? null),
     }),
     `Node ${name} already exists at this level`,
   );
 }
 
-export async function getNodesByOwner(ownerId: string) {
-  return Node.find({ ownerId }).sort({ depth: 1, order: 1 });
+export async function getNodesOfWorkspace({
+  workspaceId,
+  userId,
+}: GetNodesInput) {
+  await requireWorkspaceRole({ workspaceId, userId });
+
+  return Node.find({ workspaceId }).sort({ depth: 1, order: 1 });
 }
 
-export async function renameNode({ nodeId, ownerId, name }: RenameNodeInput) {
-  const node = await withDuplicateMessage(
-    Node.findOneAndUpdate(
-      { _id: nodeId, ownerId },
-      { name },
-      { returnDocument: "after", runValidators: true },
-    ).exec(),
-    `Node ${name} already exists at this level`,
-  );
+export async function renameNode({ nodeId, userId, name }: RenameNodeInput) {
+  const node = await Node.findById(nodeId);
 
   if (!node) {
     throw new AppError("Node not found", 404);
   }
 
-  return node;
+  await requireWorkspaceRole({
+    workspaceId: node.workspaceId,
+    userId,
+    notFoundMessage: "Node not found",
+  });
+
+  node.name = name;
+
+  return withDuplicateMessage(
+    node.save(),
+    `Node ${name} already exists at this level`,
+  );
 }
 
 export async function reorderNodes({
-  ownerId,
+  workspaceId,
+  userId,
   parentId,
   reorderedIds,
 }: ReorderNodesInput) {
-  const siblings = await Node.find({ ownerId, parentId }).select("_id");
+  await requireWorkspaceRole({ workspaceId, userId });
+
+  const siblings = await Node.find({ workspaceId, parentId }).select("_id");
   const siblingIds = new Set(siblings.map((n) => n._id.toString()));
 
   const duplicateIds = reorderedIds.filter(
@@ -127,5 +153,5 @@ export async function reorderNodes({
     })),
   );
 
-  return await Node.find({ ownerId, parentId }).sort({ order: 1 });
+  return await Node.find({ workspaceId, parentId }).sort({ order: 1 });
 }

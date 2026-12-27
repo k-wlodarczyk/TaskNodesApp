@@ -13,7 +13,7 @@ import type { TaskNode } from "../../types/node";
 import formStyles from "../../styles/form.module.scss";
 
 export type NodeFormTarget =
-  | { mode: "create"; parent: TaskNode | null }
+  | { mode: "create"; workspaceId: string; parent: TaskNode | null }
   | { mode: "edit"; node: TaskNode };
 
 type NodeFormProps = {
@@ -41,7 +41,10 @@ export default function NodeForm({ target, onSaved, onCancel }: NodeFormProps) {
     try {
       const saved =
         target.mode === "create"
-          ? await createNode({ name, parentId: target.parent?._id ?? null })
+          ? await createNode(target.workspaceId, {
+              name,
+              parentId: target.parent?._id ?? null,
+            })
           : await renameNode(target.node._id, name);
       onSaved(saved);
     } catch (err) {

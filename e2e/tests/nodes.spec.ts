@@ -1,21 +1,26 @@
 import { expect, test } from "./fixtures";
 import { resetDatabase } from "../support/db";
-import { createNode } from "../support/api";
+import { createNode, createWorkspace, workspacePath } from "../support/api";
 import { SidebarPage } from "./pages/SidebarPage";
 import { NodeDialogPage } from "./pages/NodeDialogPage";
 
 test.describe("Nodes", () => {
   let sidebar: SidebarPage;
   let nodeDialog: NodeDialogPage;
+  let workspaceId: string;
+  let homePath: string;
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, request }) => {
     await resetDatabase();
+    const workspace = await createWorkspace(request, "Home");
+    workspaceId = workspace._id;
+    homePath = workspacePath(workspace);
     sidebar = new SidebarPage(page);
     nodeDialog = new NodeDialogPage(page);
   });
 
   test("creates a root node and selects it", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(homePath);
 
     await sidebar.addRootNodeBtn.click();
     await expect(nodeDialog.dialog).toContainText("Root node");
@@ -26,8 +31,8 @@ test.describe("Nodes", () => {
   });
 
   test("creates a child node and selects it", async ({ page, request }) => {
-    const parent = await createNode(request, "Work");
-    await page.goto(`/nodes/${parent._id}`);
+    const parent = await createNode(request, workspaceId, "Work");
+    await page.goto(`${homePath}/nodes/${parent._id}`);
 
     await sidebar.addChildBtn("Work").click();
     await expect(nodeDialog.dialog).toContainText("Parent: Work");
@@ -42,8 +47,8 @@ test.describe("Nodes", () => {
   });
 
   test("renames a node", async ({ page, request }) => {
-    const node = await createNode(request, "Work");
-    await page.goto(`/nodes/${node._id}`);
+    const node = await createNode(request, workspaceId, "Work");
+    await page.goto(`${homePath}/nodes/${node._id}`);
 
     await sidebar.editBtn("Work").click();
     await expect(nodeDialog.nameInput).toHaveValue("Work");
