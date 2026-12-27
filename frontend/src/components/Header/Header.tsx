@@ -32,10 +32,11 @@ export default function Header({ children }: HeaderProps) {
         {fullName && <span className={styles.fullName}>{fullName}</span>}
         <Button
           className={styles.signOutBtn}
+          aria-label="Sign out"
           onPress={() => supabase.auth.signOut()}
         >
           <LogOut size={16} aria-hidden />
-          Sign out
+          <span className={styles.signOutLabel}>Sign out</span>
         </Button>
       </div>
     </header>

@@ -9,6 +9,11 @@
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-surface);
   align-items: center;
+
+  @include mobile {
+    gap: rem(12px);
+    padding: rem(8px) rem(12px);
+  }
 }
 
 .start {
@@ -16,6 +21,10 @@
   align-items: center;
   gap: rem(20px);
   min-width: 0;
+
+  @include mobile {
+    gap: rem(12px);
+  }
 }
 
 .brand {
@@ -36,6 +45,10 @@
   font-size: rem(15px);
   font-weight: 700;
   letter-spacing: -0.01em;
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .user {
@@ -47,10 +60,20 @@
 .fullName {
   font-size: rem(13px);
   color: var(--color-text-muted);
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .signOutBtn {
   @include focus-ring;
   @include btn;
   @include btn-secondary;
+}
+
+.signOutLabel {
+  @include mobile {
+    display: none;
+  }
 }

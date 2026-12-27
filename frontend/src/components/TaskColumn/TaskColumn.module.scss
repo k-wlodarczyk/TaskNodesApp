@@ -1,4 +1,5 @@
 @use "../../styles/functions" as *;
+@use "../../styles/mixins" as *;
 
 .column {
   display: flex;
@@ -7,6 +8,10 @@
   padding: rem(12px);
   border-radius: var(--radius);
   background-color: var(--color-hover);
+
+  @include mobile {
+    scroll-snap-align: start;
+  }
 }
 
 .columnTitle {
@@ -22,6 +27,13 @@
   min-height: rem(48px);
   border-radius: var(--radius);
   list-style: none;
+
+  @include mobile {
+    // Room for the focus outline, which the scroll container would clip.
+    margin: rem(-4px);
+    padding: rem(4px);
+    overflow-y: auto;
+  }
 
   // Highlighted while a card is dragged over this column. `[data-drop-target]`
   // / `.over` cover the empty column (root drop); `:has(...)` covers a column

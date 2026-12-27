@@ -16,11 +16,39 @@
   padding: rem(12px) rem(24px);
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-surface);
+
+  @include mobile {
+    gap: rem(8px);
+    padding: rem(8px) rem(12px);
+  }
+}
+
+.nodesBtn {
+  @include focus-ring;
+  @include btn;
+  @include btn-secondary;
+  flex-shrink: 1;
+  min-width: 0;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.nodesBtnLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .search {
   position: relative;
   flex: 0 1 rem(320px);
+
+  // Search does not filter anything yet, so it only takes up space here.
+  @include mobile {
+    display: none;
+  }
 }
 
 .searchIcon {
@@ -63,6 +91,23 @@
   gap: rem(16px);
   padding: rem(24px);
   overflow: auto;
+
+  // One column at a time, swiped sideways. Each column scrolls on its own.
+  @include mobile {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: repeat(4, 85%);
+    gap: rem(12px);
+    padding: rem(12px);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: rem(12px);
+    scroll-snap-type: x mandatory;
+
+    // Snapping would fight the auto-scroll while a card is dragged.
+    &:has([data-dragging]) {
+      scroll-snap-type: none;
+    }
+  }
 }
 
 .message {

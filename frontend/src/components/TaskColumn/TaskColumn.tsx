@@ -149,6 +149,7 @@ export default function TaskColumn({
               task={task}
               nodePath={getNodePath(task.nodeId, selectedNodeId, nodesById)}
               href={taskHref(task)}
+              onMoveTo={(newStatus) => onMove(newStatus, task._id, null, null)}
             />
           </GridListItem>
         )}

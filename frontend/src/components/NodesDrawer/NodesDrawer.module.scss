@@ -1,0 +1,43 @@
+@use "../../styles/functions" as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--color-overlay);
+}
+
+.drawer {
+  width: 85%;
+  max-width: rem(360px);
+  height: 100%;
+  background-color: var(--color-surface);
+  box-shadow: 0 0 rem(30px) rgb(0 0 0 / 0.15);
+
+  &[data-entering] {
+    animation: slide-in 200ms ease-out;
+  }
+
+  &[data-exiting] {
+    animation: slide-in 150ms ease-in reverse;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-entering],
+    &[data-exiting] {
+      animation: none;
+    }
+  }
+}
+
+.dialog {
+  display: flex;
+  height: 100%;
+  outline: none;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}

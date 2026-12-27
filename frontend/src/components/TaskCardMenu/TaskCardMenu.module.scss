@@ -1,0 +1,49 @@
+@use "../../styles/functions" as *;
+@use "../../styles/mixins" as *;
+
+// Replaces drag and drop, which does not work on touch screens.
+.trigger {
+  @include icon-btn(rem(9px));
+  @include focus-ring;
+  position: absolute;
+  top: rem(4px);
+  right: rem(4px);
+  // Above the card link, which covers the whole card.
+  z-index: 1;
+
+  @include no-touch {
+    display: none;
+  }
+}
+
+.popover {
+  min-width: rem(180px);
+  padding: rem(4px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: 0 rem(4px) rem(12px) rgb(0 0 0 / 0.1);
+}
+
+.menu {
+  outline: none;
+}
+
+.header {
+  padding: rem(6px) rem(12px);
+  font-size: rem(12px);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.item {
+  padding: rem(10px) rem(12px);
+  border-radius: rem(6px);
+  font-size: rem(16px);
+  cursor: pointer;
+  outline: none;
+
+  &[data-focused] {
+    background-color: var(--color-hover);
+  }
+}

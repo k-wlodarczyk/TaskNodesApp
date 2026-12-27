@@ -28,6 +28,11 @@
   outline: none;
   resize: vertical;
 
+  // iOS zooms the page when a focused field has text smaller than 16px.
+  @include mobile {
+    font-size: rem(16px);
+  }
+
   &::placeholder {
     color: var(--color-text-muted);
   }
@@ -68,6 +73,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: rem(8px);
 }

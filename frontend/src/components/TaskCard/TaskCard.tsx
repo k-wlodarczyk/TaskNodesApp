@@ -1,5 +1,6 @@
 import { CalendarDays } from "lucide-react";
-import type { Task } from "../../types/task";
+import type { Task, TaskStatus } from "../../types/task";
+import TaskCardMenu from "../TaskCardMenu/TaskCardMenu";
 import styles from "./TaskCard.module.scss";
 import { APP_LOCALE } from "../../config/locale";
 import { Link } from "react-aria-components";
@@ -16,9 +17,15 @@ type TaskCardProps = {
   task: Task;
   nodePath: string[];
   href: string;
+  onMoveTo: (status: TaskStatus) => void;
 };
 
-export default function TaskCard({ task, nodePath, href }: TaskCardProps) {
+export default function TaskCard({
+  task,
+  nodePath,
+  href,
+  onMoveTo,
+}: TaskCardProps) {
   const pathLabel = nodePath.join(" → ");
 
   return (
@@ -55,6 +62,8 @@ export default function TaskCard({ task, nodePath, href }: TaskCardProps) {
           </time>
         </p>
       )}
+
+      <TaskCardMenu task={task} onMoveTo={onMoveTo} />
     </article>
   );
 }

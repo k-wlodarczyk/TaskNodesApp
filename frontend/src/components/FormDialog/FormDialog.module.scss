@@ -11,6 +11,10 @@
   padding: 10vh rem(16px) rem(16px);
   overflow-y: auto;
   background-color: var(--color-overlay);
+
+  @include mobile {
+    padding: rem(12px);
+  }
 }
 
 .modal {
@@ -27,6 +31,10 @@
   background-color: var(--color-surface);
   box-shadow: 0 rem(10px) rem(30px) rgb(0 0 0 / 0.15);
   outline: none;
+
+  @include mobile {
+    padding: rem(16px);
+  }
 }
 
 .header {
