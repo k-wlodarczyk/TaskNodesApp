@@ -5,7 +5,7 @@ import {
   SearchField,
 } from "react-aria-components";
 import styles from "./Board.module.scss";
-import { Plus, Search } from "lucide-react";
+import { Menu, Plus, Search } from "lucide-react";
 import { TASK_STATUSES, type Task, type TaskStatus } from "../../types/task";
 import { useEffect, useMemo, useState } from "react";
 import { getTasks, moveTask } from "../../api";
@@ -29,6 +29,7 @@ type TasksResult =
 
 type BoardProps = {
   nodes: TaskNode[];
+  onOpenNodes?: () => void;
 };
 
 export type BoardOutletContext = {
@@ -39,7 +40,7 @@ export type BoardOutletContext = {
   onTaskDeleted: (taskId: string) => void;
 };
 
-export default function Board({ nodes }: BoardProps) {
+export default function Board({ nodes, onOpenNodes }: BoardProps) {
   const { workspaceSlug, nodeId } = useParams();
   const [result, setResult] = useState<TasksResult | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -148,7 +149,11 @@ export default function Board({ nodes }: BoardProps) {
       } else if (nextOrder !== undefined) {
         newOrder = nextOrder - 1;
       } else {
-        newOrder = task.order;
+        // No neighbours: the end of the column, same as on the backend.
+        const columnOrders = prev.tasks
+          .filter((t) => t.status === status && t._id !== taskId)
+          .map((t) => t.order);
+        newOrder = Math.max(-1, ...columnOrders) + 1;
       }
 
       const tasks = prev.tasks.map((t) =>
@@ -182,6 +187,21 @@ export default function Board({ nodes }: BoardProps) {
   return (
     <main className={styles.board}>
       <div className={styles.toolbar}>
+        {onOpenNodes && (
+          <Button
+            className={styles.nodesBtn}
+            aria-label={
+              selectedNode ? `Nodes, current: ${selectedNode.name}` : "Select node"
+            }
+            onPress={onOpenNodes}
+          >
+            <Menu size={16} aria-hidden />
+            <span className={styles.nodesBtnLabel}>
+              {selectedNode?.name ?? "Select node"}
+            </span>
+          </Button>
+        )}
+
         <SearchField aria-label="Search tasks" className={styles.search}>
           <Search size={16} className={styles.searchIcon} />
           <Input placeholder="Search tasks..." className={styles.searchInput} />

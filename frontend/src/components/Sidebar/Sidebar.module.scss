@@ -13,16 +13,23 @@
   &[inert] {
     opacity: 0.5;
   }
+
+  // Fills the drawer it is rendered in.
+  @include mobile {
+    width: 100%;
+    border-right: none;
+  }
 }
 
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: rem(8px);
   padding: rem(12px) rem(8px) rem(12px) rem(16px);
 }
 
 .title {
+  margin-right: auto;
   font-size: rem(12px);
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -33,6 +40,11 @@
 .addRootNodeBtn {
   @include btn;
   @include btn-secondary;
+  @include focus-ring;
+}
+
+.closeBtn {
+  @include icon-btn(rem(9px));
   @include focus-ring;
 }
 
@@ -59,6 +71,11 @@
   cursor: pointer;
   outline: none;
 
+  @include mobile {
+    padding-block: rem(4px);
+    font-size: rem(16px);
+  }
+
   &[data-hovered] {
     background-color: var(--color-hover);
   }
@@ -78,6 +95,10 @@
 .chevron {
   @include icon-btn(rem(2px), rem(4px));
 
+  @include mobile {
+    padding: rem(10px);
+  }
+
   svg {
     transition: rotate 150ms ease;
   }
@@ -90,6 +111,10 @@
 .chevronSpacer {
   flex-shrink: 0;
   width: rem(20px);
+
+  @include mobile {
+    width: rem(36px);
+  }
 }
 
 .label {
@@ -104,6 +129,10 @@
   @include icon-btn(rem(2px), rem(4px));
   @include focus-ring;
   visibility: hidden;
+
+  @include mobile {
+    padding: rem(11px);
+  }
 
   .item[data-selected] & {
     visibility: visible;

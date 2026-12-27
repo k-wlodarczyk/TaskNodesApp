@@ -9,7 +9,7 @@ import {
 } from "react-aria-components";
 import { MAX_NODE_LEVELS } from "../../config/nodes";
 import styles from "./Sidebar.module.scss";
-import { ChevronRight, Plus, Settings } from "lucide-react";
+import { ChevronRight, Plus, Settings, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import NodeDialog from "../NodeDialog/NodeDialog";
 import type { NodeFormTarget } from "../NodeForm/NodeForm";
@@ -23,6 +23,9 @@ type SidebarProps = {
   error: string | null;
   selectedNodeId: string | null;
   isDisabled?: boolean;
+  expandedKeys: Set<Key>;
+  onExpandedChange: (keys: Set<Key>) => void;
+  onClose?: () => void;
   onSelectNode: (nodeId: string) => void;
   onNodeCreated: (node: TaskNode) => void;
   onNodeUpdated: (node: TaskNode) => void;
@@ -35,18 +38,20 @@ export default function Sidebar({
   error,
   selectedNodeId,
   isDisabled = false,
+  expandedKeys,
+  onExpandedChange,
+  onClose,
   onSelectNode,
   onNodeCreated,
   onNodeUpdated,
 }: SidebarProps) {
   const tree = useMemo(() => buildNodeTree(nodes), [nodes]);
 
-  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(new Set());
   const [dialogTarget, setDialogTarget] = useState<NodeFormTarget | null>(null);
 
   function handleNodeSaved(node: TaskNode) {
     if (dialogTarget?.mode === "create") {
-      setExpandedKeys((prev) => new Set([...prev, ...node.ancestors]));
+      onExpandedChange(new Set([...expandedKeys, ...node.ancestors]));
       onNodeCreated(node);
     } else {
       onNodeUpdated(node);
@@ -115,6 +120,15 @@ export default function Sidebar({
           <Plus size={16} aria-hidden />
           Root node
         </Button>
+        {onClose && (
+          <Button
+            className={styles.closeBtn}
+            aria-label="Close nodes"
+            onPress={onClose}
+          >
+            <X size={18} aria-hidden />
+          </Button>
+        )}
       </div>
 
       {isLoading && <p className={styles.placeholder}>Loading...</p>}
@@ -130,7 +144,7 @@ export default function Sidebar({
           selectedKeys={selectedNodeId ? [selectedNodeId] : []}
           onSelectionChange={handleSelectionChange}
           expandedKeys={expandedKeys}
-          onExpandedChange={setExpandedKeys}
+          onExpandedChange={onExpandedChange}
         >
           {renderNode}
         </Tree>

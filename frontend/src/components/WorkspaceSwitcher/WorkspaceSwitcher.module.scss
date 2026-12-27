@@ -11,6 +11,10 @@
 .label {
   font-size: rem(13px);
   color: var(--color-text-muted);
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .trigger {
@@ -20,6 +24,11 @@
   justify-content: space-between;
   min-width: rem(160px);
   max-width: rem(240px);
+
+  @include mobile {
+    flex-shrink: 1;
+    min-width: 0;
+  }
 }
 
 .name {

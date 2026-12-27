@@ -1,5 +1,19 @@
 @use "./functions" as *;
 
+// Keep in sync with MOBILE_QUERY in hooks/useIsMobile.ts.
+@mixin mobile {
+  @media (width < 768px) {
+    @content;
+  }
+}
+
+// Wide screens used with a mouse, where drag and drop works.
+@mixin no-touch {
+  @media (width >= 768px) and (pointer: fine) {
+    @content;
+  }
+}
+
 @mixin focus-ring {
   &[data-focus-visible] {
     outline: 2px solid var(--color-focus);

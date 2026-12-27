@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useMatch, useNavigate } from "react-router";
+import type { Key } from "react-aria-components";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { useNodes } from "../../hooks/useNodes";
+import type { TaskNode } from "../../types/node";
 import type { Workspace } from "../../types/workspace";
 import { saveLastWorkspaceId } from "../../utils/lastWorkspace";
 import {
@@ -9,6 +12,7 @@ import {
   getWorkspacePath,
 } from "../../utils/workspaceSlug";
 import Board from "../Board/Board";
+import NodesDrawer from "../NodesDrawer/NodesDrawer";
 import Sidebar from "../Sidebar/Sidebar";
 import TaskPreview from "../TaskPreview/TaskPreview";
 import WorkspaceSettings from "../WorkspaceSettings/WorkspaceSettings";
@@ -27,6 +31,10 @@ export default function WorkspacePage({
     workspace._id,
   );
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const [isNodesOpen, setIsNodesOpen] = useState(false);
+  // Kept here, because the drawer unmounts the sidebar when it closes.
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(new Set());
 
   const workspacePath = getWorkspacePath(workspace);
   const nodeMatch = useMatch("/w/:workspaceSlug/nodes/:nodeId/*");
@@ -60,29 +68,54 @@ export default function WorkspacePage({
     saveLastWorkspaceId(workspace._id);
   }, [workspace._id]);
 
+  function openNode(node: TaskNode) {
+    setIsNodesOpen(false);
+    navigate(`${workspacePath}/nodes/${getNodeSlug(node)}`);
+  }
+
+  const sidebar = (
+    <Sidebar
+      workspaceId={workspace._id}
+      nodes={nodes}
+      isLoading={isLoading}
+      error={error}
+      selectedNodeId={selectedNodeId}
+      isDisabled={isSettingsOpen}
+      expandedKeys={expandedKeys}
+      onExpandedChange={setExpandedKeys}
+      onClose={isMobile ? () => setIsNodesOpen(false) : undefined}
+      onSelectNode={(nodeId) => {
+        const node = nodes.find((n) => n._id === nodeId);
+        if (node) openNode(node);
+      }}
+      onNodeCreated={(node) => {
+        addNode(node);
+        openNode(node);
+      }}
+      onNodeUpdated={updateNode}
+    />
+  );
+
+  const board = (
+    <Board
+      nodes={nodes}
+      onOpenNodes={isMobile ? () => setIsNodesOpen(true) : undefined}
+    />
+  );
+
   return (
     <div className={styles.workspace}>
       {isNodeSlugOutdated && <Navigate to={freshNodePath} replace />}
-      <Sidebar
-        workspaceId={workspace._id}
-        nodes={nodes}
-        isLoading={isLoading}
-        error={error}
-        selectedNodeId={selectedNodeId}
-        isDisabled={isSettingsOpen}
-        onSelectNode={(nodeId) => {
-          const node = nodes.find((n) => n._id === nodeId);
-          if (node) navigate(`${workspacePath}/nodes/${getNodeSlug(node)}`);
-        }}
-        onNodeCreated={(node) => {
-          addNode(node);
-          navigate(`${workspacePath}/nodes/${getNodeSlug(node)}`);
-        }}
-        onNodeUpdated={updateNode}
-      />
+      {isMobile ? (
+        <NodesDrawer isOpen={isNodesOpen} onOpenChange={setIsNodesOpen}>
+          {sidebar}
+        </NodesDrawer>
+      ) : (
+        sidebar
+      )}
       <Routes>
-        <Route index element={<Board nodes={nodes} />} />
-        <Route path="nodes/:nodeId" element={<Board nodes={nodes} />}>
+        <Route index element={board} />
+        <Route path="nodes/:nodeId" element={board}>
           <Route path="tasks/:taskId" element={<TaskPreview />} />
         </Route>
         {workspace.role === "owner" && (
