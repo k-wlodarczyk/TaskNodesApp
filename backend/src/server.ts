@@ -24,8 +24,16 @@ async function start() {
   await mongoose.connect(mongoUri);
   console.log("MongoDB connected");
 
-  app.listen(port, host, () => {
+  const server = app.listen(port, host, () => {
     console.log(`API listening on http://${host}:${port}`);
+  });
+
+  process.on("SIGTERM", () => {
+    console.log("SIGTERM received, shutting down");
+    server.close(async () => {
+      await mongoose.disconnect();
+      process.exit(0);
+    });
   });
 }
 
