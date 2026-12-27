@@ -1,0 +1,103 @@
+@use "../../styles/functions" as *;
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: rem(8px);
+  padding: rem(12px);
+  border-radius: var(--radius);
+  background-color: var(--color-hover);
+}
+
+.columnTitle {
+  font-size: rem(13px);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.taskList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: rem(48px);
+  border-radius: var(--radius);
+  list-style: none;
+
+  // Highlighted while a card is dragged over this column. `[data-drop-target]`
+  // / `.over` cover the empty column (root drop); `:has(...)` covers a column
+  // with cards, where only the active insertion line carries the flag.
+  &.over,
+  &[data-drop-target],
+  &:has(.dropIndicator[data-drop-target]) {
+    outline: 2px dashed var(--color-focus);
+    outline-offset: rem(2px);
+  }
+}
+
+.item {
+  margin-bottom: rem(8px);
+  border-radius: var(--radius);
+  cursor: grab;
+
+  &[data-dragging] {
+    opacity: 0.4;
+    cursor: grabbing;
+  }
+
+  &[data-focus-visible] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: rem(2px);
+  }
+}
+
+// Insertion line between cards. Takes no space until it is the active target,
+// so the hidden indicators react-aria renders between every row stay invisible.
+.dropIndicator {
+  height: 0;
+  outline: none;
+
+  &[data-drop-target] {
+    height: rem(3px);
+    margin-bottom: rem(8px);
+    background-color: var(--color-focus);
+    border-radius: 999px;
+  }
+}
+
+// Custom drag image, styled like the card (no link URL).
+.dragPreview {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6px);
+  max-width: rem(280px);
+  padding: rem(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: 0 rem(6px) rem(16px) rgb(0 0 0 / 18%);
+}
+
+.dragPreviewPath {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: rem(2px) rem(8px);
+  border-radius: rem(4px);
+  background-color: var(--color-selected);
+  color: var(--color-primary);
+  font-size: rem(12px);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dragPreviewTitle {
+  font-size: rem(14px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  flex: 1;
+  min-height: rem(40px);
+}

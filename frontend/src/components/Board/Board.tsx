@@ -6,16 +6,22 @@ import {
 } from "react-aria-components";
 import styles from "./Board.module.scss";
 import { Plus, Search } from "lucide-react";
-import { TASK_STATUS_LABELS, TASK_STATUSES, type Task } from "../../types/task";
+import { TASK_STATUSES, type Task, type TaskStatus } from "../../types/task";
 import { useEffect, useMemo, useState } from "react";
-import { getTasks } from "../../api";
-import TaskCard from "../TaskCard/TaskCard";
+import { getTasks, moveTask } from "../../api";
+import TaskColumn from "../TaskColumn/TaskColumn";
 import TaskDialog from "../TaskDialog/TaskDialog";
 import type { TaskNode } from "../../types/node";
-import { getNodePath } from "../../utils/getNodePath";
 import { findNodeBySlug, getTaskSlug } from "../../utils/workspaceSlug";
 import { flattenNodeTree } from "../../utils/flattenNodeTree";
 import { Outlet, useParams } from "react-router";
+
+function sortTasks(tasks: Task[]): Task[] {
+  return [...tasks].sort((a, b) => {
+    if (a.order !== b.order) return a.order - b.order;
+    return a._id < b._id ? -1 : 1;
+  });
+}
 
 type TasksResult =
   | { nodeId: string; status: "success"; tasks: Task[] }
@@ -37,6 +43,8 @@ export default function Board({ nodes }: BoardProps) {
   const { workspaceSlug, nodeId } = useParams();
   const [result, setResult] = useState<TasksResult | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   const nodesById = useMemo(
     () => new Map(nodes.map((node) => [node._id, node])),
@@ -73,7 +81,7 @@ export default function Board({ nodes }: BoardProps) {
     return () => {
       ignore = true;
     };
-  }, [selectedNodeId]);
+  }, [selectedNodeId, reloadKey]);
 
   const current = result?.nodeId === selectedNodeId ? result : null;
   const isLoading = selectedNodeId !== null && current === null;
@@ -99,7 +107,7 @@ export default function Board({ nodes }: BoardProps) {
       return {
         ...prev,
         tasks: isInSubtree
-          ? prev.tasks.map((t) => (t._id === task._id ? task : t))
+          ? sortTasks(prev.tasks.map((t) => (t._id === task._id ? task : t)))
           : prev.tasks.filter((t) => t._id !== task._id),
       };
     });
@@ -112,6 +120,64 @@ export default function Board({ nodes }: BoardProps) {
         : prev,
     );
   }
+
+  function handleMove(
+    status: TaskStatus,
+    taskId: string,
+    prevId: string | null,
+    nextId: string | null,
+  ) {
+    setResult((prev) => {
+      if (prev?.status !== "success") return prev;
+
+      const task = prev.tasks.find((t) => t._id === taskId);
+      if (!task) return prev;
+
+      const prevOrder = prevId
+        ? prev.tasks.find((t) => t._id === prevId)?.order
+        : undefined;
+      const nextOrder = nextId
+        ? prev.tasks.find((t) => t._id === nextId)?.order
+        : undefined;
+
+      let newOrder: number;
+      if (prevOrder !== undefined && nextOrder !== undefined) {
+        newOrder = (prevOrder + nextOrder) / 2;
+      } else if (prevOrder !== undefined) {
+        newOrder = prevOrder + 1;
+      } else if (nextOrder !== undefined) {
+        newOrder = nextOrder - 1;
+      } else {
+        newOrder = task.order;
+      }
+
+      const tasks = prev.tasks.map((t) =>
+        t._id === taskId ? { ...t, status, order: newOrder } : t,
+      );
+      return { ...prev, tasks: sortTasks(tasks) };
+    });
+
+    moveTask(taskId, status, prevId, nextId)
+      .then((updated) => {
+        setResult((prev) =>
+          prev?.status === "success"
+            ? {
+                ...prev,
+                tasks: sortTasks(
+                  prev.tasks.map((t) => (t._id === updated._id ? updated : t)),
+                ),
+              }
+            : prev,
+        );
+      })
+      .catch((err: unknown) => {
+        console.error("Failed to move task: ", err);
+        reload();
+      });
+  }
+
+  const taskHref = (task: Task) =>
+    `/w/${workspaceSlug}/nodes/${nodeId}/tasks/${getTaskSlug(task)}`;
 
   return (
     <main className={styles.board}>
@@ -144,39 +210,17 @@ export default function Board({ nodes }: BoardProps) {
 
       {current?.status === "success" && (
         <div className={styles.columns} data-testid="board-columns">
-          {TASK_STATUSES.map((status) => {
-            const columnTasks = current.tasks.filter(
-              (task) => task.status === status,
-            );
-
-            return (
-              <section
-                key={status}
-                className={styles.column}
-                aria-labelledby={`column-${status}`}
-              >
-                <h3 id={`column-${status}`} className={styles.columnTitle}>
-                  {TASK_STATUS_LABELS[status]}
-                  <span> ({columnTasks.length})</span>
-                </h3>
-                <ul className={styles.taskList}>
-                  {columnTasks.map((task) => (
-                    <li key={task._id}>
-                      <TaskCard
-                        task={task}
-                        nodePath={getNodePath(
-                          task.nodeId,
-                          current.nodeId,
-                          nodesById,
-                        )}
-                        href={`/w/${workspaceSlug}/nodes/${nodeId}/tasks/${getTaskSlug(task)}`}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+          {TASK_STATUSES.map((status) => (
+            <TaskColumn
+              key={status}
+              status={status}
+              tasks={current.tasks.filter((task) => task.status === status)}
+              nodesById={nodesById}
+              selectedNodeId={current.nodeId}
+              taskHref={taskHref}
+              onMove={handleMove}
+            />
+          ))}
         </div>
       )}
       <Outlet

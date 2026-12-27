@@ -1,5 +1,10 @@
 import type { CreateNodeInput, TaskNode } from "./types/node";
-import type { CreateTaskInput, Task, UpdateTaskInput } from "./types/task";
+import type {
+  CreateTaskInput,
+  Task,
+  TaskStatus,
+  UpdateTaskInput,
+} from "./types/task";
 import type { Workspace } from "./types/workspace";
 import { supabase } from "./supabase";
 
@@ -182,4 +187,19 @@ export async function updateTask(
 
 export async function deleteTask(taskId: string): Promise<void> {
   await request<void>(`/tasks/${taskId}`, { method: "DELETE" });
+}
+
+export async function moveTask(
+  taskId: string,
+  status: TaskStatus,
+  prevId: string | null,
+  nextId: string | null,
+): Promise<Task> {
+  const data = await request<{ task: Task }>("/tasks/reorder", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ taskId, status, prevId, nextId }),
+  });
+
+  return data.task;
 }

@@ -382,6 +382,7 @@ Response `200`:
         "assigneeId": "11111111-1111-4111-8111-111111111111",
         "workspaceId": "6b0f1c2a8668d020ed807701",
         "nodeId": "6af98edd8668d020ed807716",
+        "rootId": "6af98edd8668d020ed807716",
         "order": 0,
         "createdAt": "2026-11-15T10:53:12.706Z",
         "updatedAt": "2026-11-15T10:53:12.706Z",
@@ -473,6 +474,7 @@ Response `200`:
       "assigneeId": "11111111-1111-4111-8111-111111111111",
       "workspaceId": "6b0f1c2a8668d020ed807701",
       "nodeId": "6af98edd8668d020ed807716",
+      "rootId": "6af98edd8668d020ed807716",
       "order": 0,
       "createdAt": "2026-11-15T10:53:12.706Z",
       "updatedAt": "2026-12-04T22:43:57.274Z",
@@ -530,4 +532,49 @@ Authorization: Bearer <access_token>
 
 ```http
 HTTP/1.1 204 No Content
+```
+
+## Tasks – moving / reordering a task
+
+**Endpoint:** `PATCH /tasks/reorder`
+
+Moves one task to a new position in a board column, optionally changing its status
+(dropping it into another column). `order` is a **fractional rank within `(rootId, status)`**
+— one column of a whole node tree — so a task can be ranked anywhere in the column, even
+above tasks that belong to other nodes of the same tree. The task is placed between the two
+tasks it is dropped between (`prevId` above, `nextId` below).
+
+### Fields
+
+- **taskId** – required, the task being moved.
+- **status** – required, the target column: one of `to_do`, `in_progress`, `done`, `cancelled`. Pass the task's current status to reorder within its column, or a different one to move it.
+- **prevId** – optional, the task directly above the drop position, or `null` for the top.
+- **nextId** – optional, the task directly below the drop position, or `null` for the bottom.
+
+With neither neighbour given, the task is appended to the end of the target column.
+
+### Errors
+
+| Case                                                       | Response             |
+| ---------------------------------------------------------- | -------------------- |
+| Missing or invalid token                                   | 401                  |
+| `taskId` missing or `status` invalid                       | 400                  |
+| `prevId` / `nextId` not a string or `null`                 | 400                  |
+| A given neighbour is not in the target column              | 400                  |
+| Task not found or user not a member                        | 404                  |
+| Success                                                    | 200 + the moved task |
+
+### Example - success
+
+```http
+PATCH /tasks/reorder
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "taskId": "6af98f188668d020ed807717",
+  "status": "to_do",
+  "prevId": null,
+  "nextId": "6af98f188668d020ed807719"
+}
 ```

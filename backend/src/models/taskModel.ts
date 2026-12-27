@@ -55,6 +55,12 @@ const taskSchema = new mongoose.Schema(
       ref: "Node",
       required: [true, "Each task must belong to a node"],
     },
+    rootId: {
+      type: Schema.Types.ObjectId,
+      ref: "Node",
+      required: [true, "Each task must have a root node"],
+      index: true,
+    },
     order: {
       type: Number,
       default: 0,

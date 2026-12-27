@@ -5,6 +5,7 @@ import {
   getTasksOfNode,
   updateTask,
   deleteTask,
+  moveTask,
 } from "../services/taskService";
 import { isTaskStatus, TASK_STATUSES } from "../domain/taskStatus";
 import { getUserId } from "../utils/getUserId";
@@ -154,4 +155,33 @@ export async function deleteTaskHandler(
   await deleteTask({ taskId: req.params.id, userId });
 
   res.status(204).end();
+}
+
+export async function reorderTasksHandler(req: Request, res: Response) {
+  const userId = getUserId(req);
+
+  const { taskId, status, prevId, nextId } = req.body ?? {};
+
+  if (typeof taskId !== "string") {
+    throw new AppError("taskId is required", 400);
+  }
+
+  if (!isTaskStatus(status)) {
+    throw new AppError(
+      `Invalid status: ${status}. Status must be one of: ${TASK_STATUSES.join(", ")}`,
+      400,
+    );
+  }
+
+  if (prevId !== undefined && prevId !== null && typeof prevId !== "string") {
+    throw new AppError("prevId must be a string or null", 400);
+  }
+
+  if (nextId !== undefined && nextId !== null && typeof nextId !== "string") {
+    throw new AppError("nextId must be a string or null", 400);
+  }
+
+  const task = await moveTask({ userId, taskId, status, prevId, nextId });
+
+  res.status(200).json({ status: "success", data: { task } });
 }
