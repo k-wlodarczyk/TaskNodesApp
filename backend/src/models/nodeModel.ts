@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { generateShortId } from "../utils/generateShortId";
 
 const nodeSchema = new mongoose.Schema(
   {
@@ -7,6 +8,13 @@ const nodeSchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 100,
+    },
+    shortId: {
+      type: String,
+      required: true,
+      unique: true,
+      immutable: true,
+      default: generateShortId,
     },
     workspaceId: {
       type: Schema.Types.ObjectId,

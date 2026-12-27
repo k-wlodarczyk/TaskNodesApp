@@ -4,6 +4,8 @@ import {
   createNode,
   createTask,
   createWorkspace,
+  nodeSlug,
+  taskSlug,
   workspacePath,
 } from "../support/api";
 import { BoardPage } from "./pages/BoardPage";
@@ -12,7 +14,7 @@ import { TaskDetailsDialogPage } from "./pages/TaskDetailsDialogPage";
 test.describe("Task details", () => {
   let board: BoardPage;
   let taskDialog: TaskDetailsDialogPage;
-  let nodeId: string;
+  let nodeUrlSlug: string;
 
   test.beforeEach(async ({ page, request }) => {
     await resetDatabase();
@@ -22,10 +24,10 @@ test.describe("Task details", () => {
     const workspace = await createWorkspace(request, "Home");
     const node = await createNode(request, workspace._id, "Work");
     const task = await createTask(request, node._id, "Buy milk");
-    nodeId = node._id;
+    nodeUrlSlug = nodeSlug(node);
 
     await page.goto(
-      `${workspacePath(workspace)}/nodes/${node._id}/tasks/${task._id}`,
+      `${workspacePath(workspace)}/nodes/${nodeSlug(node)}/tasks/${taskSlug(task)}`,
     );
   });
 
@@ -88,7 +90,7 @@ test.describe("Task details", () => {
       await taskDialog.deletePermanentlyBtn.click();
 
       await expect(taskDialog.deleteDialog).toBeHidden();
-      await expect(page).toHaveURL(new RegExp(`/nodes/${nodeId}$`));
+      await expect(page).toHaveURL(new RegExp(`/nodes/${nodeUrlSlug}$`));
     });
 
     await test.step("task is gone after reload", async () => {

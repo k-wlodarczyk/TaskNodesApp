@@ -3,8 +3,31 @@ import { API_URL } from "../env";
 import { signToken, TEST_USER } from "./auth";
 
 type CreatedWorkspace = { _id: string; shortId: string; name: string };
-type CreatedNode = { _id: string; name: string };
-type CreatedTask = { _id: string; title: string; nodeId: string };
+type CreatedNode = { _id: string; shortId: string; name: string };
+type CreatedTask = { _id: string; shortId: string; title: string; nodeId: string };
+
+function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll("ł", "l")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function withShortId(name: string, shortId: string): string {
+  const slug = slugify(name);
+  return slug ? `${slug}-${shortId}` : shortId;
+}
+
+export function nodeSlug({ name, shortId }: CreatedNode): string {
+  return withShortId(name, shortId);
+}
+
+export function taskSlug({ title, shortId }: CreatedTask): string {
+  return withShortId(title, shortId);
+}
 
 async function post<T>(
   request: APIRequestContext,
@@ -39,9 +62,8 @@ export async function createWorkspace(
   return workspace;
 }
 
-// Works for single-word names, which is all the tests need.
 export function workspacePath({ name, shortId }: CreatedWorkspace) {
-  return `/w/${name.toLowerCase()}-${shortId}`;
+  return `/w/${withShortId(name, shortId)}`;
 }
 
 export async function createNode(

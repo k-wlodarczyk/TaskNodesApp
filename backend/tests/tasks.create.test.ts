@@ -31,6 +31,7 @@ describe("POST /tasks validation", () => {
 
     expect(res.status).toBe(201);
     expect(res.body.data.task.title).toBe("Buy milk");
+    expect(res.body.data.task.shortId).toMatch(/^[a-z0-9]{8}$/);
   });
 
   it("rejects a non-string description", async () => {

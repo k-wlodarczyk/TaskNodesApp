@@ -1,5 +1,6 @@
 export type TaskNode = {
   _id: string;
+  shortId: string;
   name: string;
   workspaceId: string;
   parentId: string | null;

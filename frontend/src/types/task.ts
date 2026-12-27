@@ -16,6 +16,7 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 
 export type Task = {
   _id: string;
+  shortId: string;
   title: string;
   description: string;
   status: TaskStatus;

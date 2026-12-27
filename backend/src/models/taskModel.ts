@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { TASK_STATUSES } from "../domain/taskStatus";
+import { generateShortId } from "../utils/generateShortId";
 
 const taskSchema = new mongoose.Schema(
   {
@@ -8,6 +9,13 @@ const taskSchema = new mongoose.Schema(
       required: [true, "Task title is required"],
       trim: true,
       maxlength: 200,
+    },
+    shortId: {
+      type: String,
+      required: true,
+      unique: true,
+      immutable: true,
+      default: generateShortId,
     },
     description: {
       type: String,

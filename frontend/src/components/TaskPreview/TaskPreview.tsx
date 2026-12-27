@@ -6,19 +6,30 @@ import {
 } from "react-router";
 import TaskDialog from "../TaskDialog/TaskDialog";
 import type { BoardOutletContext } from "../Board/Board";
+import { findTaskBySlug, getTaskSlug } from "../../utils/workspaceSlug";
 
 export default function TaskPreview() {
-  const { taskId } = useParams();
+  const { workspaceSlug, nodeId, taskId } = useParams();
   const { tasks, nodesById, nodeOptions, onTaskUpdated, onTaskDeleted } =
     useOutletContext<BoardOutletContext>();
   const navigate = useNavigate();
 
   if (tasks === null || nodesById.size === 0) return null;
 
-  const task = tasks.find((t) => t._id === taskId);
+  const task = taskId ? findTaskBySlug(tasks, taskId) : undefined;
   const node = task ? nodesById.get(task.nodeId) : undefined;
 
   if (!task || !node) return <Navigate to=".." replace />;
+
+  // The task slug in the URL can be outdated, for example after an edit.
+  if (getTaskSlug(task) !== taskId) {
+    return (
+      <Navigate
+        to={`/w/${workspaceSlug}/nodes/${nodeId}/tasks/${getTaskSlug(task)}`}
+        replace
+      />
+    );
+  }
 
   return (
     <TaskDialog

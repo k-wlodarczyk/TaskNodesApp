@@ -3,7 +3,11 @@ import { Navigate, Route, Routes, useMatch, useNavigate } from "react-router";
 import { useNodes } from "../../hooks/useNodes";
 import type { Workspace } from "../../types/workspace";
 import { saveLastWorkspaceId } from "../../utils/lastWorkspace";
-import { getWorkspacePath } from "../../utils/workspaceSlug";
+import {
+  findNodeBySlug,
+  getNodeSlug,
+  getWorkspacePath,
+} from "../../utils/workspaceSlug";
 import Board from "../Board/Board";
 import Sidebar from "../Sidebar/Sidebar";
 import TaskPreview from "../TaskPreview/TaskPreview";
@@ -26,16 +30,30 @@ export default function WorkspacePage({
 
   const workspacePath = getWorkspacePath(workspace);
   const nodeMatch = useMatch("/w/:workspaceSlug/nodes/:nodeId/*");
-  const selectedNodeId = nodeMatch?.params.nodeId ?? null;
+  const selectedNodeSlug = nodeMatch?.params.nodeId ?? null;
+  const selectedNode = selectedNodeSlug
+    ? (findNodeBySlug(nodes, selectedNodeSlug) ?? null)
+    : null;
+  const selectedNodeId = selectedNode?._id ?? null;
   const isSettingsOpen = useMatch("/w/:workspaceSlug/settings") !== null;
 
-  const [lastNodeId, setLastNodeId] = useState(selectedNodeId);
-  if (selectedNodeId !== null && selectedNodeId !== lastNodeId) {
-    setLastNodeId(selectedNodeId);
+  const [lastNodeSlug, setLastNodeSlug] = useState(selectedNodeSlug);
+  if (selectedNodeSlug !== null && selectedNodeSlug !== lastNodeSlug) {
+    setLastNodeSlug(selectedNodeSlug);
   }
 
-  const boardPath = lastNodeId
-    ? `${workspacePath}/nodes/${lastNodeId}`
+  const boardPath = lastNodeSlug
+    ? `${workspacePath}/nodes/${lastNodeSlug}`
+    : workspacePath;
+
+  // The node slug in the URL can be outdated, for example after a rename.
+  const rest = nodeMatch?.params["*"];
+  const isNodeSlugOutdated =
+    selectedNode !== null && selectedNodeSlug !== getNodeSlug(selectedNode);
+  const freshNodePath = selectedNode
+    ? `${workspacePath}/nodes/${getNodeSlug(selectedNode)}${
+        rest ? `/${rest}` : ""
+      }`
     : workspacePath;
 
   useEffect(() => {
@@ -44,6 +62,7 @@ export default function WorkspacePage({
 
   return (
     <div className={styles.workspace}>
+      {isNodeSlugOutdated && <Navigate to={freshNodePath} replace />}
       <Sidebar
         workspaceId={workspace._id}
         nodes={nodes}
@@ -51,10 +70,13 @@ export default function WorkspacePage({
         error={error}
         selectedNodeId={selectedNodeId}
         isDisabled={isSettingsOpen}
-        onSelectNode={(nodeId) => navigate(`${workspacePath}/nodes/${nodeId}`)}
+        onSelectNode={(nodeId) => {
+          const node = nodes.find((n) => n._id === nodeId);
+          if (node) navigate(`${workspacePath}/nodes/${getNodeSlug(node)}`);
+        }}
         onNodeCreated={(node) => {
           addNode(node);
-          navigate(`${workspacePath}/nodes/${node._id}`);
+          navigate(`${workspacePath}/nodes/${getNodeSlug(node)}`);
         }}
         onNodeUpdated={updateNode}
       />

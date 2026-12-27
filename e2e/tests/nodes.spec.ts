@@ -1,6 +1,11 @@
 import { expect, test } from "./fixtures";
 import { resetDatabase } from "../support/db";
-import { createNode, createWorkspace, workspacePath } from "../support/api";
+import {
+  createNode,
+  createWorkspace,
+  nodeSlug,
+  workspacePath,
+} from "../support/api";
 import { SidebarPage } from "./pages/SidebarPage";
 import { NodeDialogPage } from "./pages/NodeDialogPage";
 
@@ -32,7 +37,7 @@ test.describe("Nodes", () => {
 
   test("creates a child node and selects it", async ({ page, request }) => {
     const parent = await createNode(request, workspaceId, "Work");
-    await page.goto(`${homePath}/nodes/${parent._id}`);
+    await page.goto(`${homePath}/nodes/${nodeSlug(parent)}`);
 
     await sidebar.addChildBtn("Work").click();
     await expect(nodeDialog.dialog).toContainText("Parent: Work");
@@ -48,7 +53,7 @@ test.describe("Nodes", () => {
 
   test("renames a node", async ({ page, request }) => {
     const node = await createNode(request, workspaceId, "Work");
-    await page.goto(`${homePath}/nodes/${node._id}`);
+    await page.goto(`${homePath}/nodes/${nodeSlug(node)}`);
 
     await sidebar.editBtn("Work").click();
     await expect(nodeDialog.nameInput).toHaveValue("Work");

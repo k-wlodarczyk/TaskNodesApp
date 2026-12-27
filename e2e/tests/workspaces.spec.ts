@@ -1,5 +1,10 @@
 import { expect, test } from "./fixtures";
-import { createNode, createWorkspace, workspacePath } from "../support/api";
+import {
+  createNode,
+  createWorkspace,
+  nodeSlug,
+  workspacePath,
+} from "../support/api";
 import { OTHER_USER, signIn } from "../support/auth";
 import { resetDatabase } from "../support/db";
 import { FirstWorkspacePage } from "./pages/FirstWorkspacePage";
@@ -148,7 +153,7 @@ test.describe("Workspaces", () => {
     const settings = new WorkspaceSettingsPage(page);
     const home = await createWorkspace(request, "Home");
     const node = await createNode(request, home._id, "Kitchen");
-    const oldNodePath = `${workspacePath(home)}/nodes/${node._id}`;
+    const oldNodePath = `${workspacePath(home)}/nodes/${nodeSlug(node)}`;
     const newPath = `/w/family-${home.shortId}`;
     await page.goto(workspacePath(home));
 
@@ -164,7 +169,7 @@ test.describe("Workspaces", () => {
 
     await test.step("a link with the old name opens the same node", async () => {
       await page.goto(oldNodePath);
-      await expect(page).toHaveURL(`${newPath}/nodes/${node._id}`);
+      await expect(page).toHaveURL(`${newPath}/nodes/${nodeSlug(node)}`);
       await expect(sidebar.node("Kitchen")).toHaveAttribute(
         "aria-selected",
         "true",
@@ -179,7 +184,7 @@ test.describe("Workspaces", () => {
     const settings = new WorkspaceSettingsPage(page);
     const home = await createWorkspace(request, "Home");
     const node = await createNode(request, home._id, "Kitchen");
-    const nodePath = `${workspacePath(home)}/nodes/${node._id}`;
+    const nodePath = `${workspacePath(home)}/nodes/${nodeSlug(node)}`;
     await page.goto(nodePath);
 
     await header.openWorkspaceSettings();

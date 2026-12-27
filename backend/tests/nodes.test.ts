@@ -41,6 +41,19 @@ describe("nodes in workspaces", () => {
       });
     });
 
+    it("gives each node a unique short id", async () => {
+      const workspaceId = await createWorkspace("Work", USER_ID);
+
+      const first = await createNode(workspaceId, { name: "Project" });
+      const second = await createNode(workspaceId, { name: "Garden" });
+
+      expect(first.body.data.node.shortId).toMatch(/^[a-z0-9]{8}$/);
+      expect(second.body.data.node.shortId).toMatch(/^[a-z0-9]{8}$/);
+      expect(first.body.data.node.shortId).not.toBe(
+        second.body.data.node.shortId,
+      );
+    });
+
     it("lists only the nodes of the given workspace", async () => {
       const work = await createWorkspace("Work", USER_ID);
       const home = await createWorkspace("Home", USER_ID);

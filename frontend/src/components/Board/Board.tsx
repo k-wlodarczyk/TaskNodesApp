@@ -13,6 +13,7 @@ import TaskCard from "../TaskCard/TaskCard";
 import TaskDialog from "../TaskDialog/TaskDialog";
 import type { TaskNode } from "../../types/node";
 import { getNodePath } from "../../utils/getNodePath";
+import { findNodeBySlug, getTaskSlug } from "../../utils/workspaceSlug";
 import { flattenNodeTree } from "../../utils/flattenNodeTree";
 import { Outlet, useParams } from "react-router";
 
@@ -44,10 +45,8 @@ export default function Board({ nodes }: BoardProps) {
 
   const nodeOptions = useMemo(() => flattenNodeTree(nodes), [nodes]);
 
-  const selectedNodeId = nodeId ?? null;
-  const selectedNode = selectedNodeId
-    ? (nodesById.get(selectedNodeId) ?? null)
-    : null;
+  const selectedNode = nodeId ? (findNodeBySlug(nodes, nodeId) ?? null) : null;
+  const selectedNodeId = selectedNode?._id ?? null;
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -170,7 +169,7 @@ export default function Board({ nodes }: BoardProps) {
                           current.nodeId,
                           nodesById,
                         )}
-                        href={`/w/${workspaceSlug}/nodes/${current.nodeId}/tasks/${task._id}`}
+                        href={`/w/${workspaceSlug}/nodes/${nodeId}/tasks/${getTaskSlug(task)}`}
                       />
                     </li>
                   ))}

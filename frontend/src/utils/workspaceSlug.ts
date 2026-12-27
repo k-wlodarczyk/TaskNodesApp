@@ -1,3 +1,5 @@
+import type { TaskNode } from "../types/node";
+import type { Task } from "../types/task";
 import type { Workspace } from "../types/workspace";
 
 function slugify(name: string): string {
@@ -10,9 +12,17 @@ function slugify(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export function getWorkspaceSlug({ name, shortId }: Workspace): string {
+function withShortId(name: string, shortId: string): string {
   const slug = slugify(name);
   return slug ? `${slug}-${shortId}` : shortId;
+}
+
+function shortIdFromSlug(slug: string): string {
+  return slug.slice(slug.lastIndexOf("-") + 1);
+}
+
+export function getWorkspaceSlug({ name, shortId }: Workspace): string {
+  return withShortId(name, shortId);
 }
 
 export function getWorkspacePath(workspace: Workspace): string {
@@ -23,6 +33,27 @@ export function findWorkspaceBySlug(
   workspaces: Workspace[],
   slug: string,
 ): Workspace | undefined {
-  const shortId = slug.slice(slug.lastIndexOf("-") + 1);
+  const shortId = shortIdFromSlug(slug);
   return workspaces.find((w) => w.shortId === shortId);
+}
+
+export function getNodeSlug({ name, shortId }: TaskNode): string {
+  return withShortId(name, shortId);
+}
+
+export function findNodeBySlug(
+  nodes: TaskNode[],
+  slug: string,
+): TaskNode | undefined {
+  const shortId = shortIdFromSlug(slug);
+  return nodes.find((n) => n.shortId === shortId);
+}
+
+export function getTaskSlug({ title, shortId }: Task): string {
+  return withShortId(title, shortId);
+}
+
+export function findTaskBySlug(tasks: Task[], slug: string): Task | undefined {
+  const shortId = shortIdFromSlug(slug);
+  return tasks.find((t) => t.shortId === shortId);
 }

@@ -165,6 +165,10 @@ Nodes form a tree inside a workspace, at most 3 levels deep
 Returns all nodes of the workspace as a flat list sorted by `depth`, then by
 `order`. The client builds the tree from `parentId`.
 
+Like workspaces, each node and task has a `shortId` (8 characters, `a`–`z`,
+`0`–`9`, set by the server, never changes) used for links in the frontend;
+API paths use `_id`.
+
 ### Example - success
 
 ```http
@@ -181,6 +185,7 @@ Response `200`:
     "nodes": [
       {
         "_id": "6af98edd8668d020ed807716",
+        "shortId": "n4d2w8qp",
         "name": "Project",
         "workspaceId": "6b0f1c2a8668d020ed807701",
         "parentId": null,
@@ -368,6 +373,7 @@ Response `200`:
     "tasks": [
       {
         "_id": "6af98f188668d020ed807717",
+        "shortId": "t5k9r3xw",
         "title": "Buy milk",
         "description": "",
         "status": "to_do",
@@ -458,6 +464,7 @@ Response `200`:
   "data": {
     "task": {
       "_id": "6af98f188668d020ed807717",
+      "shortId": "t5k9r3xw",
       "title": "Buy milk",
       "description": "",
       "status": "in_progress",
