@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { WORKSPACE_ROLES } from "../domain/workspaceRole";
+import { generateShortId } from "../utils/generateShortId";
 
 const memberSchema = new mongoose.Schema(
   {
@@ -16,6 +17,13 @@ const workspaceSchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 100,
+    },
+    shortId: {
+      type: String,
+      required: true,
+      unique: true,
+      immutable: true,
+      default: generateShortId,
     },
     members: {
       type: [memberSchema],

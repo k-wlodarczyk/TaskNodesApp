@@ -9,12 +9,13 @@ import { AppError } from "../utils/AppError";
 
 type WorkspaceWithMember = {
   _id: unknown;
+  shortId: string;
   name: string;
   members: { role: string }[];
 };
 
 function memberProjection(userId: string) {
-  return { name: 1, members: { $elemMatch: { userId } } };
+  return { shortId: 1, name: 1, members: { $elemMatch: { userId } } };
 }
 
 function toWorkspaceView(workspace: WorkspaceWithMember) {
@@ -22,6 +23,7 @@ function toWorkspaceView(workspace: WorkspaceWithMember) {
 
   return {
     _id: workspace._id,
+    shortId: workspace.shortId,
     name: workspace.name,
     role: isWorkspaceRole(role) ? role : null,
   };
@@ -38,6 +40,26 @@ export async function getWorkspacesForUser(userId: string) {
   return workspaces.map(toWorkspaceView);
 }
 
+async function requireUniqueName({
+  name,
+  userId,
+  exceptId,
+}: {
+  name: string;
+  userId: string;
+  exceptId?: string;
+}) {
+  const duplicate = await Workspace.exists({
+    name,
+    members: { $elemMatch: { userId, role: "owner" } },
+    ...(exceptId && { _id: { $ne: exceptId } }),
+  });
+
+  if (duplicate) {
+    throw new AppError("You already have a workspace with this name", 409);
+  }
+}
+
 export async function createWorkspace({
   name,
   userId,
@@ -45,6 +67,8 @@ export async function createWorkspace({
   name: string;
   userId: string;
 }) {
+  await requireUniqueName({ name, userId });
+
   const workspace = await Workspace.create({
     name,
     members: [{ userId, role: "owner" }],
@@ -92,6 +116,7 @@ export async function renameWorkspace({
   name: string;
 }) {
   await requireWorkspaceRole({ workspaceId, userId, allowedRoles: ["owner"] });
+  await requireUniqueName({ name, userId, exceptId: workspaceId });
 
   const workspace = await Workspace.findByIdAndUpdate(
     workspaceId,

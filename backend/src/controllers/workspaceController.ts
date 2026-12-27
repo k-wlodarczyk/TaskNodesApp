@@ -14,7 +14,7 @@ function readName(body: unknown): string {
     throw new AppError("Name is required", 400);
   }
 
-  return name;
+  return name.trim();
 }
 
 export async function getWorkspacesHandler(req: Request, res: Response) {

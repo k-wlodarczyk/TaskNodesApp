@@ -7,6 +7,8 @@ const USER_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_USER_ID = "22222222-2222-4222-8222-222222222222";
 const MISSING_ID = "64b000000000000000000099";
 
+const SHORT_ID = expect.stringMatching(/^[a-z0-9]{8}$/);
+
 async function createWorkspace(name: string, userId = USER_ID) {
   return request(app)
     .post("/workspaces")
@@ -44,8 +46,18 @@ describe("workspaces", () => {
       const res = await getWorkspaces();
 
       expect(res.body.data.workspaces).toEqual([
-        { _id: expect.any(String), name: "Work", role: "owner" },
-        { _id: expect.any(String), name: "Home", role: "owner" },
+        {
+          _id: expect.any(String),
+          shortId: SHORT_ID,
+          name: "Work",
+          role: "owner",
+        },
+        {
+          _id: expect.any(String),
+          shortId: SHORT_ID,
+          name: "Home",
+          role: "owner",
+        },
       ]);
     });
 
@@ -63,9 +75,30 @@ describe("workspaces", () => {
       expect(res.status).toBe(201);
       expect(res.body.data.workspace).toEqual({
         _id: expect.any(String),
+        shortId: SHORT_ID,
         name: "Work",
         role: "owner",
       });
+    });
+
+    it("rejects a name the user already uses", async () => {
+      await createWorkspace("Home");
+
+      const res = await createWorkspace("  Home  ");
+      const list = await getWorkspaces();
+
+      expect(res.status).toBe(409);
+      expect(list.body.data.workspaces).toHaveLength(1);
+    });
+
+    it("lets different users use the same name", async () => {
+      const first = await createWorkspace("Home", OTHER_USER_ID);
+      const second = await createWorkspace("Home");
+
+      expect(second.status).toBe(201);
+      expect(second.body.data.workspace.shortId).not.toBe(
+        first.body.data.workspace.shortId,
+      );
     });
 
     it.each([
@@ -89,14 +122,36 @@ describe("workspaces", () => {
   });
 
   describe("PATCH /workspaces/:id", () => {
-    it("renames a workspace", async () => {
+    it("renames a workspace and keeps its short id", async () => {
       const created = await createWorkspace("Work");
-      const id = created.body.data.workspace._id;
+      const { _id: id, shortId } = created.body.data.workspace;
 
       const res = await renameWorkspace(id, "Job");
 
       expect(res.status).toBe(200);
       expect(res.body.data.workspace.name).toBe("Job");
+      expect(res.body.data.workspace.shortId).toBe(shortId);
+    });
+
+    it("rejects a name used by another workspace of the user", async () => {
+      await createWorkspace("Home");
+      const created = await createWorkspace("Work");
+      const id = created.body.data.workspace._id;
+
+      const res = await renameWorkspace(id, "Home");
+      const list = await getWorkspaces();
+
+      expect(res.status).toBe(409);
+      expect(list.body.data.workspaces[1].name).toBe("Work");
+    });
+
+    it("accepts the workspace's current name", async () => {
+      const created = await createWorkspace("Work");
+      const id = created.body.data.workspace._id;
+
+      const res = await renameWorkspace(id, "Work");
+
+      expect(res.status).toBe(200);
     });
 
     it("returns 404 for a workspace of another user and keeps its name", async () => {

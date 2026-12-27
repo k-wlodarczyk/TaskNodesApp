@@ -36,6 +36,7 @@ that a workspace, node or task exists. Roles: `owner` only for now.
 
 Returns the workspaces the current user is a member of, oldest first, with the
 user's own `role` in each. The members list is not included.
+`shortId` is a unique, permanent id for links in the frontend; API paths use `_id`.
 A new user has no workspaces (`"workspaces": []`); none is created automatically.
 
 ### Example - success
@@ -52,8 +53,18 @@ Response `200`:
   "status": "success",
   "data": {
     "workspaces": [
-      { "_id": "6b0f1c2a8668d020ed807701", "name": "Work", "role": "owner" },
-      { "_id": "6b0f1c3b8668d020ed807702", "name": "Home", "role": "owner" }
+      {
+        "_id": "6b0f1c2a8668d020ed807701",
+        "shortId": "k3f9x2ab",
+        "name": "Work",
+        "role": "owner"
+      },
+      {
+        "_id": "6b0f1c3b8668d020ed807702",
+        "shortId": "p7m1q8zt",
+        "name": "Home",
+        "role": "owner"
+      }
     ]
   }
 }
@@ -65,7 +76,9 @@ Response `200`:
 
 ### Fields
 
-- **Name** – required, non-empty, max 100 characters, trimmed. Does not have to be unique.
+- **Name** – required, non-empty, max 100 characters, trimmed. Unique (case-sensitive)
+  among the workspaces the current user owns; different users can use the same name.
+- **shortId** – 8 characters (`a`–`z`, `0`–`9`), set by the server, never changes.
 - The current user becomes the workspace's `owner`. Members are not accepted from the request.
 
 ### Errors
@@ -75,6 +88,7 @@ Response `200`:
 | Missing or invalid token        | 401                     |
 | Missing, empty or non-text name | 400                     |
 | Name longer than 100 characters | 400                     |
+| User already owns one with it   | 409                     |
 | Success                         | 201 + created workspace |
 
 ### Example - success
@@ -93,7 +107,12 @@ Response `201`:
 {
   "status": "success",
   "data": {
-    "workspace": { "_id": "6b0f1c2a8668d020ed807701", "name": "Work", "role": "owner" }
+    "workspace": {
+      "_id": "6b0f1c2a8668d020ed807701",
+      "shortId": "k3f9x2ab",
+      "name": "Work",
+      "role": "owner"
+    }
   }
 }
 ```
@@ -114,6 +133,7 @@ Only the workspace's `owner` can rename it.
 | Invalid workspace id format              | 400                     |
 | Workspace not found or user not a member | 404                     |
 | Member without the `owner` role          | 403                     |
+| Name used by another workspace they own  | 409                     |
 | Success                                  | 200 + renamed workspace |
 
 # Nodes
