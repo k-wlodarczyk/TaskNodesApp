@@ -29,6 +29,7 @@ export default defineConfig({
         CLIENT_ORIGIN: WEB_URL,
         SUPABASE_URL,
         AUTH_PUBLIC_JWKS: JSON.stringify(getPublicJwks()),
+        RATE_LIMIT_DISABLED: "true",
       },
     },
     {

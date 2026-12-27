@@ -73,6 +73,18 @@ describe("nodes in workspaces", () => {
       expect(res.status).toBe(404);
       expect(await getNodeNames(work)).toEqual([]);
     });
+
+    it("rejects a non-string parentId", async () => {
+      const work = await createWorkspace("Work", USER_ID);
+
+      const res = await createNode(work, {
+        name: "Child",
+        parentId: { $ne: null },
+      });
+
+      expect(res.status).toBe(400);
+      expect(await getNodeNames(work)).toEqual([]);
+    });
   });
 
   describe("access", () => {
@@ -130,6 +142,17 @@ describe("nodes in workspaces", () => {
 
       expect(res.status).toBe(200);
       expect(await getNodeNames(work)).toEqual(["B", "A"]);
+    });
+
+    it("rejects a non-string parentId on reorder", async () => {
+      const work = await createWorkspace("Work", USER_ID);
+
+      const res = await request(app)
+        .patch(`/workspaces/${work}/nodes/reorder`)
+        .set(await authHeader(USER_ID))
+        .send({ parentId: { $ne: null }, reorderedIds: [] });
+
+      expect(res.status).toBe(400);
     });
   });
 });

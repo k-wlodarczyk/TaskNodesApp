@@ -20,6 +20,9 @@ export async function createNodeHandler(
   if (typeof name !== "string" || !name.trim()) {
     throw new AppError("Name is required", 400);
   }
+  if (parentId !== undefined && parentId !== null && typeof parentId !== "string") {
+    throw new AppError("parentId must be a string or null", 400);
+  }
 
   const node = await createNode({
     name,
@@ -74,6 +77,10 @@ export async function reorderNodesHandler(
   const userId = getUserId(req);
 
   const { parentId = null, reorderedIds } = req.body ?? {};
+
+  if (parentId !== null && typeof parentId !== "string") {
+    throw new AppError("parentId must be a string or null", 400);
+  }
 
   if (
     !Array.isArray(reorderedIds) ||

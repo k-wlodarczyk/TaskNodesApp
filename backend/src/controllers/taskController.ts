@@ -39,6 +39,25 @@ export async function createTaskHandler(req: Request, res: Response) {
     throw new AppError("nodeId is required", 400);
   }
 
+  if (description !== undefined && typeof description !== "string") {
+    throw new AppError("description must be a string", 400);
+  }
+
+  if (status !== undefined && !isTaskStatus(status)) {
+    throw new AppError(
+      `Invalid status: ${status}. Status must be one of: ${TASK_STATUSES.join(", ")}`,
+      400,
+    );
+  }
+
+  if (
+    assigneeId !== undefined &&
+    assigneeId !== null &&
+    typeof assigneeId !== "string"
+  ) {
+    throw new AppError("assigneeId must be a string or null", 400);
+  }
+
   assertValidDeadline(deadline);
 
   const task = await createTask({

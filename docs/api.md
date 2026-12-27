@@ -28,6 +28,23 @@ change a workspace's nodes and tasks only as a member of that workspace.
 `404` is used for other users' data on purpose, so a response never reveals
 that a workspace, node or task exists. Roles: `owner` only for now.
 
+# Requests
+
+Request bodies are JSON, at most `100kb`. Id fields in the body (such as
+`parentId`) must be strings or `null`; objects are rejected so query operators
+cannot reach the database. Responses carry security headers (`helmet`) and no
+`X-Powered-By`.
+
+| Case                                        | Response |
+| ------------------------------------------- | -------- |
+| Malformed JSON body                         | 400      |
+| Body larger than the limit                  | 413      |
+| Too many requests from one client           | 429      |
+| Id in the path is not a valid id            | 400      |
+
+Rate limiting is per client IP (default 300 requests per 15 minutes) and can be
+tuned or disabled with the `RATE_LIMIT_*` environment variables.
+
 # Workspaces
 
 ## Workspaces – listing the user's workspaces

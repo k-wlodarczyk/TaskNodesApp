@@ -3,13 +3,30 @@ import { AppError } from "../utils/AppError";
 import { ErrorRequestHandler } from "express";
 import { isDuplicateKeyError } from "../utils/mongoErrors";
 
+function isBodyParserError(err: unknown): err is { type: string } {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
+    typeof (err as { type: unknown }).type === "string" &&
+    (err as { type: string }).type.startsWith("entity.")
+  );
+}
+
 function toAppError(err: unknown): AppError {
   if (err instanceof AppError) {
     return err;
   }
 
+  if (isBodyParserError(err)) {
+    if (err.type === "entity.too.large") {
+      return new AppError("Request body is too large", 413);
+    }
+    return new AppError("Invalid JSON in request body", 400);
+  }
+
   if (err instanceof mongoose.Error.CastError) {
-    return new AppError(`Invalid ${err.path}: ${err.value}`, 400);
+    return new AppError("Invalid id", 400);
   }
 
   if (err instanceof mongoose.Error.ValidationError) {
